@@ -147,7 +147,7 @@ table :: (fn(state : *(StateBlock), start_line : i32, end_line : i32, silent : b
 
   // Parse header row
   (header_text : String) = table_get_line(state, start_line).trim();
-  if(header_text.index_of(`|`).is_none(), {
+  if(header_text.find(`|`).is_none(), {
     return(false);
   });
   if(((state.*.s_count(usize(start_line)) - state.*.blk_indent) >= i32(4)), {
