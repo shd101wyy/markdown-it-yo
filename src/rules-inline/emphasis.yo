@@ -88,7 +88,7 @@ _post_process_emphasis :: (fn(tokens : &mut ArrayList(Token), delimiters : &Arra
         });
       });
 
-      (markup_str : str) = cond(
+      (markup_str : &(str, static)) = cond(
         is_strong => cond(
           (start_delim.marker == i32(0x2A)) => "**",
           true => "__"
@@ -102,7 +102,7 @@ _post_process_emphasis :: (fn(tokens : &mut ArrayList(Token), delimiters : &Arra
       // Opening token
       (token_o : *Token) = addr_of(tokens(usize(start_delim.token_idx)));
       token_o.*.type_name = cond(is_strong => .TT_STRONG_OPEN, true => .TT_EM_OPEN);
-      (mut(o_tag) : str) = "em";
+      (mut(o_tag) : &(str, static)) = "em";
       if(is_strong, {
         o_tag = "strong";
       });
@@ -114,7 +114,7 @@ _post_process_emphasis :: (fn(tokens : &mut ArrayList(Token), delimiters : &Arra
       // Closing token
       (token_c : *Token) = addr_of(tokens(usize(end_delim.token_idx)));
       token_c.*.type_name = cond(is_strong => .TT_STRONG_CLOSE, true => .TT_EM_CLOSE);
-      (mut(c_tag) : str) = "em";
+      (mut(c_tag) : &(str, static)) = "em";
       if(is_strong, {
         c_tag = "strong";
       });

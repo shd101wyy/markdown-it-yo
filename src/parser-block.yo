@@ -203,7 +203,7 @@ new_parser_block :: (fn() -> ParserBlock)(
 impl(
   ParserBlock,
   // Parse block content and fill out_tokens.
-  parse : (fn(self : &Self, src : str, env : *Env, out_tokens : &mut ArrayList(Token), html_enabled : bool, enable_table : bool) -> unit)({
+  parse : (fn(self : &Self, src : &(str, static), env : *Env, out_tokens : &mut ArrayList(Token), html_enabled : bool, enable_table : bool) -> unit)({
     mut(state) := new_state_block(src, env, replace(out_tokens, ArrayList(Token).new()), html_enabled, enable_table, _block_tokenize);
     _block_tokenize(addr_of(state), i32(0), state.line_max);
     out_tokens.* = replace(&mut state.tokens, ArrayList(Token).new());

@@ -84,7 +84,7 @@ Token :: struct(
   // Type of the token (enum for fast dispatch)
   type_name : TokenType,
   // HTML tag name, e.g. "p"
-  tag : str,
+  tag : &(str, static),
   // Html attributes. Format: [ [name1, value1], [name2, value2] ]
   attrs : Option(ArrayList(StringPair)),
   // Source map info. Format: [line_begin, line_end]
@@ -101,19 +101,19 @@ Token :: struct(
   // In a case of self-closing tag (code, html, fence, etc.),
   // it has contents of this tag.
   // Non-owning str slice — typically points into source text or content_owned.
-  content : str,
+  content : &(str, static),
   // Backing storage for computed content that doesn't come from source text.
   // When set, `content` is a str view into this String.
   content_owned : Option(String),
   // '*' or '_' for emphasis, fence string for fence, etc.
   // Non-owning str slice — typically points into source text or static memory.
-  markup : str,
+  markup : &(str, static),
   // Additional information:
   //  - Info string for "fence" tokens
   //  - The value "auto" for autolink "link_open" and "link_close" tokens
   //  - The string value of the item marker for ordered-list "list_item_open" tokens
   // Non-owning str slice — typically points into source text or static memory.
-  info : str,
+  info : &(str, static),
   // True for block-level tokens, false for inline tokens.
   // Used in renderer to calculate line breaks
   block : bool,
@@ -126,7 +126,7 @@ derive(Token, Clone);
 impl(
   Token,
   // Create new token and fill passed properties.
-  new : (fn(type_name : TokenType, tag : str, nesting : i32) -> Self)(
+  new : (fn(type_name : TokenType, tag : &(str, static), nesting : i32) -> Self)(
     Self(
       type_name : type_name,
       tag : tag,

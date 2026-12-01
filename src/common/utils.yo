@@ -98,7 +98,7 @@ escape_html :: (fn(input : String) -> String)({
 });
 
 // Append HTML-escaped version of input directly to result buffer (no intermediate String)
-escape_html_to :: (fn(result : *String, input : str) -> unit)({
+escape_html_to :: (fn(result : *String, input : &(str, static)) -> unit)({
   (len : usize) = input.len();
 
   if(len == usize(0), {
@@ -529,7 +529,7 @@ unescape_all :: (fn(input : String) -> String)({
 // Extract a substring from byte positions [start, end) of a byte array
 // and return it as a String. This is needed because String.substring uses
 // character positions, but our parser works with byte positions.
-byte_substring :: (fn(bytes : str, start : i32, end : i32) -> String)({
+byte_substring :: (fn(bytes : &(str, static), start : i32, end : i32) -> String)({
   (mut(count) : usize) = usize(end - start);
   // Clamp to the view's extent: callers pass end == len + 1 to include a line
   // terminator that does not exist at EOF, which reads the NUL past the buffer.
@@ -555,11 +555,11 @@ byte_substring :: (fn(bytes : str, start : i32, end : i32) -> String)({
 // (tokens keep `content_owned` alive). SAFETY: caller guarantees the
 // String outlives every use of the returned view and is not mutated while
 // views exist.
-str_view :: (fn(s : &String) -> str)(
+str_view :: (fn(s : &String) -> &(str, static))(
   match(s.ptr(), .Some(p) => str.from_raw_parts(p, s.len()), .None => "")
 );
 
-byte_str_slice :: (fn(bytes : str, start : i32, end : i32) -> str)({
+byte_str_slice :: (fn(bytes : &(str, static), start : i32, end : i32) -> &(str, static))({
   (mut(count) : usize) = usize(end - start);
   // Same clamp as byte_substring: never read past the source view.
   (avail_slice : usize) = (bytes.len() - usize(start));

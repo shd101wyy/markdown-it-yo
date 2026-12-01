@@ -20,7 +20,7 @@ _is_whitespace :: (fn(ch : rune) -> bool)(
 );
 
 // Check if content contains scoped abbreviation patterns: (c), (r), (tm) case-insensitive
-_has_scoped_abbr :: (fn(content : str) -> bool)({
+_has_scoped_abbr :: (fn(content : &(str, static)) -> bool)({
   (content_s : String) = byte_substring(content, i32(0), i32(content.len()));
   (has_c : bool) = content_s.contains(`(c)`);
   (has_C : bool) = content_s.contains(`(C)`);
@@ -34,7 +34,7 @@ _has_scoped_abbr :: (fn(content : str) -> bool)({
 });
 
 // Check if content contains rare typographic sequences
-_has_rare_chars :: (fn(content : str) -> bool)({
+_has_rare_chars :: (fn(content : &(str, static)) -> bool)({
   (content_s : String) = byte_substring(content, i32(0), i32(content.len()));
   (has_pm : bool) = content_s.contains(`+-`);
   (has_dots : bool) = content_s.contains(`..`);

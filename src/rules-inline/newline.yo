@@ -32,7 +32,7 @@ newline :: (fn(state : *StateInline, silent : bool) -> bool)({
         });
         // Flush trimmed pending
         if(ws > state.*.pending_start, {
-          (content_str : str) = byte_str_slice(state.*.src_bytes, state.*.pending_start, ws);
+          (content_str : &(str, static)) = byte_str_slice(state.*.src_bytes, state.*.pending_start, ws);
           (token : Token) = Token(
             type_name : .TT_TEXT,
             tag : "",
@@ -57,7 +57,7 @@ newline :: (fn(state : *StateInline, silent : bool) -> bool)({
       }, {
         // Single trailing space → softbreak
         if(pmax > state.*.pending_start, {
-          (content_str : str) = byte_str_slice(state.*.src_bytes, state.*.pending_start, pmax);
+          (content_str : &(str, static)) = byte_str_slice(state.*.src_bytes, state.*.pending_start, pmax);
           (token : Token) = Token(
             type_name : .TT_TEXT,
             tag : "",

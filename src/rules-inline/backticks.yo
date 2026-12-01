@@ -28,7 +28,7 @@ backtick :: (fn(state : *StateInline, silent : bool) -> bool)({
     pos = (pos + i32(1));
   });
 
-  (marker : str) = byte_str_slice(state.*.src_bytes, start, pos);
+  (marker : &(str, static)) = byte_str_slice(state.*.src_bytes, start, pos);
   (opener_length : i32) = (pos - start);
 
   // Check cache: if we already scanned and found no closer at this length,

@@ -34,7 +34,7 @@ _to_hex_upper :: (fn(n : u8) -> u8)(
 
 // Check if a character code should be kept unencoded.
 // Returns true if the character is alphanumeric or in the exclude string.
-_is_safe_char :: (fn(code : u8, exclude : str) -> bool)({
+_is_safe_char :: (fn(code : u8, exclude : &(str, static)) -> bool)({
   // Always allow alphanumeric
   if((code >= u8(0x30)) && (code <= u8(0x39)), {
     return(true);
@@ -64,7 +64,7 @@ _is_safe_char :: (fn(code : u8, exclude : str) -> bool)({
 // - input:        string to encode
 // - exclude:      characters to keep unencoded (in addition to a-zA-Z0-9)
 // - keep_escaped: don't encode '%' in a correct escape sequence (default: true)
-encode :: (fn(input : String, exclude : str, keep_escaped : bool) -> String)({
+encode :: (fn(input : String, exclude : &(str, static), keep_escaped : bool) -> String)({
   (bytes : ArrayList(u8)) = input.to_bytes();
   (len : usize) = bytes.len();
 
