@@ -17,7 +17,7 @@ RECODE_HOSTNAME_FOR :: "http:,https:,mailto:";
 // Check if a protocol string is in the recode list
 _should_recode_hostname :: (fn(protocol : &String) -> bool)({
   // Check protocol without allocating a lowercase copy
-  (p : str) = str_view(&protocol.*);
+  (p : &(str, static)) = str_view(&protocol.*);
   (len : usize) = p.len();
   // "http:" = 5, "https:" = 6, "mailto:" = 7
   if(len == usize(5), {

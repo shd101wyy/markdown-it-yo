@@ -21,7 +21,7 @@ PARENT_TABLE :: i32(5);
 StateBlock :: struct(
   // A view of the core state's source: tokens keep views into it, so the
   // buffer must outlive the block parser (it belongs to StateCore).
-  src : str,
+  src : &(str, static),
   env : *Env,
   tokens : ArrayList(Token),
   // Line marker arrays (precomputed during construction)
@@ -44,7 +44,7 @@ StateBlock :: struct(
   html_enabled : bool,
   enable_table : bool,
   // Cached bytes for fast access
-  src_bytes : str,
+  src_bytes : &(str, static),
   // Function pointer for recursive block tokenization (set by parser_block).
   tokenize_fn : (fn(state : *Self, start : i32, end : i32) -> unit)
 );
@@ -70,8 +70,8 @@ block_push_token :: (fn(state : *StateBlock, tok : Token) -> unit)({
 });
 
 // Create a new StateBlock and precompute line markers
-new_state_block :: (fn(src : str, env : *Env, tokens : ArrayList(Token), html_enabled : bool, enable_table : bool, tokenize_fn : BlockTokenizeFn) -> StateBlock)({
-  (bytes : str) = src;
+new_state_block :: (fn(src : &(str, static), env : *Env, tokens : ArrayList(Token), html_enabled : bool, enable_table : bool, tokenize_fn : BlockTokenizeFn) -> StateBlock)({
+  (bytes : &(str, static)) = src;
   (len : i32) = i32(bytes.len());
 
   // Estimate line count: ~60 bytes per line average, +1 for sentinel
@@ -180,7 +180,7 @@ impl(
   }),
   // Convenience: create a minimal block-level token and push it.
   // Returns a copy of the pushed token (not a reference into the list).
-  push : (fn(self : &mut Self, type_name : TokenType, tag : str, nesting : i32) -> Token)({
+  push : (fn(self : &mut Self, type_name : TokenType, tag : &(str, static), nesting : i32) -> Token)({
     (mut(token) : Token) = Token(
       type_name : type_name,
       tag : tag,

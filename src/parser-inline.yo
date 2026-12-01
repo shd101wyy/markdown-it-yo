@@ -99,7 +99,7 @@ new_parser_inline :: (fn() -> ParserInline)(
 impl(
   ParserInline,
   // Parse inline content: tokenize then run post-processing rules.
-  parse : (fn(self : &Self, src : str, env : *Env, out_tokens : &mut ArrayList(Token), html_enabled : bool, enable_strikethrough : bool) -> unit)({
+  parse : (fn(self : &Self, src : &(str, static), env : *Env, out_tokens : &mut ArrayList(Token), html_enabled : bool, enable_strikethrough : bool) -> unit)({
     mut(state) := new_state_inline(src, env, replace(out_tokens, ArrayList(Token).new()), html_enabled, enable_strikethrough, _inline_tokenize, _inline_parse_state);
     _inline_parse_state(addr_of(state));
     out_tokens.* = replace(&mut state.tokens, ArrayList(Token).new());

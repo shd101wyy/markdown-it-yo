@@ -124,7 +124,7 @@ _render_fence :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32
   (mut(lang_name) : String) = String.new();
   if(info.len() > usize(0), {
     // Split on first space
-    (info_str : str) = str_view(&info);
+    (info_str : &(str, static)) = str_view(&info);
     (mut(space_pos) : i32) = i32(0);
     (mut(found_space) : bool) = false;
     while((space_pos < i32(info_str.len())) && !found_space, {

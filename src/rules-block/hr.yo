@@ -54,7 +54,7 @@ hr :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : bool) 
   // Use a str slice of the source line as markup (zero-copy).
   // The source text contains the marker characters (possibly mixed with spaces).
   (markup_start : i32) = (state.*.b_marks(usize(start_line)) + state.*.t_shift(usize(start_line)));
-  (markup : str) = byte_str_slice(state.*.src_bytes, markup_start, state.*.e_marks(usize(start_line)));
+  (markup : &(str, static)) = byte_str_slice(state.*.src_bytes, markup_start, state.*.e_marks(usize(start_line)));
 
   (mut(token) : Token) = Token.new(.TT_HR, "hr", i32(0));
   token.block = true;

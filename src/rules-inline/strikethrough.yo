@@ -88,7 +88,7 @@ _post_process_strikethrough :: (fn(tokens : &mut ArrayList(Token), delimiters : 
       // Opening token
       (token_o : *Token) = addr_of(tokens(usize(start_delim.token_idx)));
       token_o.*.type_name = .TT_S_OPEN;
-      (s_tag : str) = "s";
+      (s_tag : &(str, static)) = "s";
       token_o.*.tag = s_tag;
       token_o.*.nesting = i32(1);
       token_o.*.markup = "~~";

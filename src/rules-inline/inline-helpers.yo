@@ -15,7 +15,7 @@ InlineRuleFn :: (fn(state : *StateInline, silent : bool) -> bool);
 // Flush pending text into a text token.
 flush_pending :: (fn(state : *StateInline) -> unit)({
   if(state.*.pending_start >= i32(0), {
-    (content_str : str) = byte_str_slice(state.*.src_bytes, state.*.pending_start, state.*.pos);
+    (content_str : &(str, static)) = byte_str_slice(state.*.src_bytes, state.*.pending_start, state.*.pos);
     (token : Token) = Token(
       type_name : .TT_TEXT,
       tag : "",
@@ -50,7 +50,7 @@ inline_push_token :: (fn(state : *StateInline, token : Token) -> unit)({
 // Push a new token to the inline state through a pointer.
 // Equivalent to StateInline.push but works through *(StateInline) to ensure
 // mutations to level, delimiters, pending, etc. are not lost.
-state_push :: (fn(state : *StateInline, type_name : TokenType, tag : str, nesting : i32) -> Token)({
+state_push :: (fn(state : *StateInline, type_name : TokenType, tag : &(str, static), nesting : i32) -> Token)({
   flush_pending(state);
 
   (mut(token) : Token) = Token(

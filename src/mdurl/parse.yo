@@ -85,7 +85,7 @@ _last_index_of_before :: (fn(s : *(String), ch : u8, before : i32) -> i32)({
 });
 
 // Check if a character is in a given set
-_char_in_set :: (fn(ch : u8, set : str) -> bool)({
+_char_in_set :: (fn(ch : u8, set : &(str, static)) -> bool)({
   (mut(j) : usize) = usize(0);
   while((j < set.len()), {
     if((set.bytes(j) == ch), {
@@ -97,7 +97,7 @@ _char_in_set :: (fn(ch : u8, set : str) -> bool)({
 });
 
 // Find earliest occurrence of any char in set within string bytes
-_find_earliest :: (fn(bytes : *(ArrayList(u8)), set : str, start : usize) -> i32)({
+_find_earliest :: (fn(bytes : *(ArrayList(u8)), set : &(str, static), start : usize) -> i32)({
   (mut(result) : i32) = i32(-1);
   (mut(j) : usize) = usize(0);
   while((j < set.len()), {

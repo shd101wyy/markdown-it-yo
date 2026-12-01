@@ -39,7 +39,7 @@ derive(ScanDelimsResult, Copy, Clone);
 
 // Inline parser state
 StateInline :: struct(
-  src : str,
+  src : &(str, static),
   env : *Env,
   tokens : ArrayList(Token),
   tokens_meta : ArrayList(Option(TokenMeta)),
@@ -64,7 +64,7 @@ StateInline :: struct(
   html_enabled : bool,
   enable_strikethrough : bool,
   // Cached bytes for fast access
-  src_bytes : str,
+  src_bytes : &(str, static),
   // Function pointer for recursive inline tokenization (avoids circular imports)
   tokenize_fn : (fn(state : *Self) -> unit),
   // Function pointer for full inline parse (tokenize + post-processing).
@@ -73,7 +73,7 @@ StateInline :: struct(
 );
 
 // Create a new StateInline
-new_state_inline :: (fn(src : str, env : *Env, out_tokens : ArrayList(Token), html_enabled : bool, enable_strikethrough : bool, tokenize_fn : (fn(state : *StateInline) -> unit), parse_fn : (fn(state : *StateInline) -> unit)) -> StateInline)({
+new_state_inline :: (fn(src : &(str, static), env : *Env, out_tokens : ArrayList(Token), html_enabled : bool, enable_strikethrough : bool, tokenize_fn : (fn(state : *StateInline) -> unit), parse_fn : (fn(state : *StateInline) -> unit)) -> StateInline)({
   (pos_max : i32) = i32(src.len());
   // Pre-allocate tokens_meta to match token array capacity
   (meta_cap : usize) = out_tokens.capacity();
@@ -106,7 +106,10 @@ impl(
   StateInline,
   // Flush pending text as a text token
   push_pending : (fn(self : &mut Self) -> Token)({
-    (content_str : str) = byte_str_slice(self.src_bytes, self.pending_start, self.pos);
+    // Copy the static view out of `self` first: Yo v0.2.82 reads `self.src_bytes`
+    // as holding `self` when it is passed straight to a `&(str, static)` parameter.
+    (src_bytes : &(str, static)) = self.src_bytes;
+    (content_str : &(str, static)) = byte_str_slice(src_bytes, self.pending_start, self.pos);
     (token : Token) = Token(
       type_name : .TT_TEXT,
       tag : "",
@@ -127,7 +130,7 @@ impl(
     token
   }),
   // Push a new token to the stream. Flushes pending text first.
-  push : (fn(self : &mut Self, type_name : TokenType, tag : str, nesting : i32) -> Token)({
+  push : (fn(self : &mut Self, type_name : TokenType, tag : &(str, static), nesting : i32) -> Token)({
     if(self.pending_start >= i32(0), {
       _ := self.push_pending();
     });

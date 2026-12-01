@@ -35,7 +35,7 @@ _is_alnum :: (fn(b : u8) -> bool)(
 );
 
 // Parse hex digits from bytes, returns i32
-_parse_hex_bytes :: (fn(bytes : str, start : i32, end : i32) -> i32)({
+_parse_hex_bytes :: (fn(bytes : &(str, static), start : i32, end : i32) -> i32)({
   (mut(result) : i32) = i32(0);
   (mut(i) : i32) = start;
   while(i < end, {
@@ -53,7 +53,7 @@ _parse_hex_bytes :: (fn(bytes : str, start : i32, end : i32) -> i32)({
 });
 
 // Parse decimal digits from bytes, returns i32
-_parse_dec_bytes :: (fn(bytes : str, start : i32, end : i32) -> i32)({
+_parse_dec_bytes :: (fn(bytes : &(str, static), start : i32, end : i32) -> i32)({
   (mut(result) : i32) = i32(0);
   (mut(i) : i32) = start;
   while(i < end, {
@@ -108,7 +108,7 @@ entity :: (fn(state : *StateInline, silent : bool) -> bool)({
             is_valid_entity_code(code) => from_code_point(code),
             true => from_code_point(i32(0xFFFD))
           );
-          (markup : str) = byte_str_slice(state.*.src_bytes, pos, match_end);
+          (markup : &(str, static)) = byte_str_slice(state.*.src_bytes, pos, match_end);
           (token : Token) = Token(
             type_name : .TT_TEXT_SPECIAL,
             tag : "",
@@ -146,7 +146,7 @@ entity :: (fn(state : *StateInline, silent : bool) -> bool)({
             is_valid_entity_code(code) => from_code_point(code),
             true => from_code_point(i32(0xFFFD))
           );
-          (markup : str) = byte_str_slice(state.*.src_bytes, pos, match_end);
+          (markup : &(str, static)) = byte_str_slice(state.*.src_bytes, pos, match_end);
           (token : Token) = Token(
             type_name : .TT_TEXT_SPECIAL,
             tag : "",
@@ -186,7 +186,7 @@ entity :: (fn(state : *StateInline, silent : bool) -> bool)({
       // Potential match: &name;
       (match_end : i32) = (scan + i32(1));
       (matched : String) = byte_substring(state.*.src_bytes, pos, match_end);
-      (matched_markup : str) = byte_str_slice(state.*.src_bytes, pos, match_end);
+      (matched_markup : &(str, static)) = byte_str_slice(state.*.src_bytes, pos, match_end);
       (decoded : String) = html_decode(&matched);
       if(!(decoded == matched), {
         if(!silent, {

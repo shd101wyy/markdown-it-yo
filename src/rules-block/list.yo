@@ -200,7 +200,7 @@ list :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : bool
   (marker_char_code : i32) = i32(state.*.src_bytes.bytes(usize(pos_after_marker - i32(1))));
 
   // Build markup string from marker char
-  (markup_str : str) = cond(
+  (markup_str : &(str, static)) = cond(
     (marker_char_code == i32(0x2A)) => "*",
     (marker_char_code == i32(0x2D)) => "-",
     (marker_char_code == i32(0x2B)) => "+",
@@ -212,7 +212,7 @@ list :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : bool
   // Start list
   (list_tok_idx : usize) = state.*.tokens.len();
 
-  (mut(list_tag) : str) = "ul";
+  (mut(list_tag) : &(str, static)) = "ul";
   if(is_ordered, {
     list_tag = "ol";
   });

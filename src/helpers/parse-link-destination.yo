@@ -18,7 +18,7 @@ LinkDestResult :: struct(
 //
 // - `<url>` form: angles are required, no spaces/newlines inside
 // - bare form: balanced parentheses, no spaces/control chars
-parse_link_destination :: (fn(input : str, start : i32, max : i32) -> LinkDestResult)({
+parse_link_destination :: (fn(input : &(str, static), start : i32, max : i32) -> LinkDestResult)({
   (mut(pos) : i32) = start;
   (mut(result) : LinkDestResult) = LinkDestResult(ok : false, pos : i32(0), str : String.new());
 
