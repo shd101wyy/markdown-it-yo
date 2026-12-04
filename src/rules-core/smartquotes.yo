@@ -121,7 +121,7 @@ _process_inlines :: (fn(tokens : &mut ArrayList(Token), quotes : &ArrayList(Stri
                 found_prev = true;
               }, {
                 if(prev_tok.*.content.len() > usize(0), {
-                  last_char = i32(prev_tok.*.content.bytes(prev_tok.*.content.len() - usize(1)));
+                  last_char = i32(prev_tok.*.content.as_bytes()(prev_tok.*.content.len() - usize(1)));
                   found_prev = true;
                 }, {
                   pj = (pj - i32(1));
@@ -144,7 +144,7 @@ _process_inlines :: (fn(tokens : &mut ArrayList(Token), quotes : &ArrayList(Stri
                 found_next = true;
               }, {
                 if(next_tok.*.content.len() > usize(0), {
-                  next_char = i32(next_tok.*.content.bytes(usize(0)));
+                  next_char = i32(next_tok.*.content.as_bytes()(usize(0)));
                   found_next = true;
                 }, {
                   nj = (nj + i32(1));
@@ -295,7 +295,7 @@ smartquotes :: (fn(state : *StateCore, quotes : &ArrayList(String)) -> unit)({
       (mut(has_quotes) : bool) = false;
       (mut(qi) : usize) = usize(0);
       while((qi < block_tok.*.content.len()) && !has_quotes, {
-        (qb : u8) = block_tok.*.content.bytes(qi);
+        (qb : u8) = block_tok.*.content.as_bytes()(qi);
         if((qb == u8(0x27)) || (qb == u8(0x22)), {
           has_quotes = true;
         });

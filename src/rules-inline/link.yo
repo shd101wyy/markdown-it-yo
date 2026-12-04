@@ -20,7 +20,7 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
   (max : i32) = state.*.pos_max;
 
   // Must start with '['
-  if(i32(state.*.src_bytes.bytes(usize(pos))) != i32(0x5B), {
+  if(i32(state.*.src_bytes.as_bytes()(usize(pos))) != i32(0x5B), {
     return(false);
   });
 
@@ -39,11 +39,11 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
   (mut(parse_reference) : bool) = true;
 
   // Try inline link: [text](url "title")
-  if((pos < max) && (i32(state.*.src_bytes.bytes(usize(pos))) == i32(0x28)), {
+  if((pos < max) && (i32(state.*.src_bytes.as_bytes()(usize(pos))) == i32(0x28)), {
     parse_reference = false;
     // Skip spaces after '('
     pos = (pos + i32(1));
-    while((pos < max) && (is_space(i32(state.*.src_bytes.bytes(usize(pos)))) || (i32(state.*.src_bytes.bytes(usize(pos))) == i32(0x0A))), {
+    while((pos < max) && (is_space(i32(state.*.src_bytes.as_bytes()(usize(pos)))) || (i32(state.*.src_bytes.as_bytes()(usize(pos))) == i32(0x0A))), {
       pos = (pos + i32(1));
     });
     if(pos >= max, {
@@ -62,7 +62,7 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
 
       // Skip spaces after destination
       start = pos;
-      while((pos < max) && (is_space(i32(state.*.src_bytes.bytes(usize(pos)))) || (i32(state.*.src_bytes.bytes(usize(pos))) == i32(0x0A))), {
+      while((pos < max) && (is_space(i32(state.*.src_bytes.as_bytes()(usize(pos)))) || (i32(state.*.src_bytes.as_bytes()(usize(pos))) == i32(0x0A))), {
         pos = (pos + i32(1));
       });
 
@@ -73,13 +73,13 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
         pos = title_result.pos;
 
         // Skip spaces after title
-        while((pos < max) && (is_space(i32(state.*.src_bytes.bytes(usize(pos)))) || (i32(state.*.src_bytes.bytes(usize(pos))) == i32(0x0A))), {
+        while((pos < max) && (is_space(i32(state.*.src_bytes.as_bytes()(usize(pos)))) || (i32(state.*.src_bytes.as_bytes()(usize(pos))) == i32(0x0A))), {
           pos = (pos + i32(1));
         });
       });
     });
 
-    if((pos >= max) || (i32(state.*.src_bytes.bytes(usize(pos))) != i32(0x29)), {
+    if((pos >= max) || (i32(state.*.src_bytes.as_bytes()(usize(pos))) != i32(0x29)), {
       // Failed to parse inline link, fallback to reference
       parse_reference = true;
     }, {
@@ -91,7 +91,7 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
   if(parse_reference, {
     (mut(ref_label) : String) = String.new();
 
-    if((pos < max) && (i32(state.*.src_bytes.bytes(usize(pos))) == i32(0x5B)), {
+    if((pos < max) && (i32(state.*.src_bytes.as_bytes()(usize(pos))) == i32(0x5B)), {
       // [link][ref] — full form or [link][] — collapsed form
       (ref_start : i32) = (pos + i32(1));
       (ref_end : i32) = parse_link_label(state.*.src_bytes, pos, max, false);

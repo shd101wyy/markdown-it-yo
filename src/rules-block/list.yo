@@ -22,7 +22,7 @@ _is_blockquote_start :: (fn(state : *StateBlock, line : i32) -> bool)({
   if(pos >= max, {
     return(false);
   });
-  i32(state.*.src_bytes.bytes(usize(pos))) == i32(0x3E)
+  i32(state.*.src_bytes.as_bytes()(usize(pos))) == i32(0x3E)
 });
 
 // Search [-+*][\n ], returns next pos after marker on success, or -1 on fail.
@@ -34,7 +34,7 @@ skip_bullet_list_marker :: (fn(state : *StateBlock, start_line : i32) -> i32)({
     return(i32(-1));
   });
 
-  (marker : i32) = i32(state.*.src_bytes.bytes(usize(pos)));
+  (marker : i32) = i32(state.*.src_bytes.as_bytes()(usize(pos)));
   pos = (pos + i32(1));
 
   // Check bullet: *, -, +
@@ -43,7 +43,7 @@ skip_bullet_list_marker :: (fn(state : *StateBlock, start_line : i32) -> i32)({
   });
 
   if(pos < max, {
-    (ch : i32) = i32(state.*.src_bytes.bytes(usize(pos)));
+    (ch : i32) = i32(state.*.src_bytes.as_bytes()(usize(pos)));
     if(!is_space(ch), {
       return(i32(-1));
     });
@@ -63,7 +63,7 @@ skip_ordered_list_marker :: (fn(state : *StateBlock, start_line : i32) -> i32)({
     return(i32(-1));
   });
 
-  (mut(ch) : i32) = i32(state.*.src_bytes.bytes(usize(pos)));
+  (mut(ch) : i32) = i32(state.*.src_bytes.as_bytes()(usize(pos)));
   pos = (pos + i32(1));
 
   if((ch < i32(0x30)) || (ch > i32(0x39)), {
@@ -76,7 +76,7 @@ skip_ordered_list_marker :: (fn(state : *StateBlock, start_line : i32) -> i32)({
       return(i32(-1));
     });
 
-    ch = i32(state.*.src_bytes.bytes(usize(pos)));
+    ch = i32(state.*.src_bytes.as_bytes()(usize(pos)));
     pos = (pos + i32(1));
 
     if((ch >= i32(0x30)) && (ch <= i32(0x39)), {
@@ -92,7 +92,7 @@ skip_ordered_list_marker :: (fn(state : *StateBlock, start_line : i32) -> i32)({
   });
 
   if(pos < max, {
-    ch = i32(state.*.src_bytes.bytes(usize(pos)));
+    ch = i32(state.*.src_bytes.as_bytes()(usize(pos)));
     if(!is_space(ch), {
       return(i32(-1));
     });
@@ -126,7 +126,7 @@ parse_ordered_value :: (fn(state : *StateBlock, start : i32, end : i32) -> i32)(
   (mut(marker_value) : i32) = i32(0);
   (mut(parse_pos) : i32) = start;
   while(parse_pos < end, {
-    (digit : i32) = (i32(state.*.src_bytes.bytes(usize(parse_pos))) - i32(0x30));
+    (digit : i32) = (i32(state.*.src_bytes.as_bytes()(usize(parse_pos))) - i32(0x30));
     marker_value = ((marker_value * i32(10)) + digit);
     parse_pos = (parse_pos + i32(1));
   });
@@ -197,7 +197,7 @@ list :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : bool
   });
 
   // We should terminate list on style change. Remember first one to compare.
-  (marker_char_code : i32) = i32(state.*.src_bytes.bytes(usize(pos_after_marker - i32(1))));
+  (marker_char_code : i32) = i32(state.*.src_bytes.as_bytes()(usize(pos_after_marker - i32(1))));
 
   // Build markup string from marker char
   (markup_str : &(str, static)) = cond(
@@ -251,7 +251,7 @@ list :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : bool
     // Skip whitespace after marker to find content start
     (mut(ws_done) : bool) = false;
     while((pos < max) && !ws_done, {
-      (ch : i32) = i32(state.*.src_bytes.bytes(usize(pos)));
+      (ch : i32) = i32(state.*.src_bytes.as_bytes()(usize(pos)));
       cond(
         (ch == i32(0x09)) => {
           offset = (offset + (i32(4) - ((offset + state.*.bs_count(usize(next_line))) % i32(4))));
@@ -404,7 +404,7 @@ list :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : bool
 
     if(!list_done, {
       // Check marker style hasn't changed
-      if(marker_char_code != i32(state.*.src_bytes.bytes(usize(pos_after_marker - i32(1)))), {
+      if(marker_char_code != i32(state.*.src_bytes.as_bytes()(usize(pos_after_marker - i32(1)))), {
         list_done = true;
       });
     });

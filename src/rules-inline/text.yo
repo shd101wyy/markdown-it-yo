@@ -51,7 +51,7 @@ is_terminator_char :: (fn(ch : i32) -> bool)(
 text :: (fn(state : *StateInline, silent : bool) -> bool)({
   (mut(pos) : i32) = state.*.pos;
 
-  while((pos < state.*.pos_max) && !is_terminator_char(i32(state.*.src_bytes.bytes(usize(pos)))), {
+  while((pos < state.*.pos_max) && !is_terminator_char(i32(state.*.src_bytes.as_bytes()(usize(pos)))), {
     pos = (pos + i32(1));
   });
 

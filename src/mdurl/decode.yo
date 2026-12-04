@@ -34,7 +34,7 @@ _to_hex_upper :: (fn(n : u8) -> u8)(
 _should_keep_encoded :: (fn(code : u8, exclude : &(str, static)) -> bool)({
   (mut(j) : usize) = usize(0);
   while((j < exclude.len()), {
-    if((exclude.bytes(j) == code), {
+    if((exclude.as_bytes()(j) == code), {
       return(true);
     });
     j = (j + usize(1));

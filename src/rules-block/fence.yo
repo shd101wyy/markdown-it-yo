@@ -23,7 +23,7 @@ fence :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : boo
     return(false);
   });
 
-  (marker : i32) = i32(state.*.src_bytes.bytes(usize(pos)));
+  (marker : i32) = i32(state.*.src_bytes.as_bytes()(usize(pos)));
 
   if((marker != i32(0x7E)) && (marker != i32(0x60)), {
     return(false);
@@ -48,7 +48,7 @@ fence :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : boo
     (mut(pi) : usize) = usize(0);
     (mut(has_backtick) : bool) = false;
     while(pi < params.len(), {
-      if(params.bytes(pi) == u8(0x60), {
+      if(params.as_bytes()(pi) == u8(0x60), {
         has_backtick = true;
       });
       pi = (pi + usize(1));
@@ -82,7 +82,7 @@ fence :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : boo
         // non-empty line with negative indent should stop the list
         searching = false;
       }, {
-        if(i32(state.*.src_bytes.bytes(usize(pos))) != marker, {
+        if(i32(state.*.src_bytes.as_bytes()(usize(pos))) != marker, {
           // not our marker, continue searching
           ();
         }, {

@@ -90,7 +90,7 @@ new_state_block :: (fn(src : &(str, static), env : *Env, tokens : ArrayList(Toke
   (mut(indent_found) : bool) = false;
 
   while(pos < len, {
-    (ch : i32) = i32(bytes.bytes(usize(pos)));
+    (ch : i32) = i32(bytes.as_bytes()(usize(pos)));
 
     if(!indent_found, {
       if(is_space(ch), {
@@ -228,7 +228,7 @@ impl(
     (mut(pos) : i32) = pos_param;
     (max : i32) = i32(self.src_bytes.len());
     while(pos < max, {
-      if(!is_space(i32(self.src_bytes.bytes(usize(pos)))), {
+      if(!is_space(i32(self.src_bytes.as_bytes()(usize(pos)))), {
         return(pos);
       });
       pos = (pos + i32(1));
@@ -243,7 +243,7 @@ impl(
     });
     while(pos > min, {
       pos = (pos - i32(1));
-      if(!is_space(i32(self.src_bytes.bytes(usize(pos)))), {
+      if(!is_space(i32(self.src_bytes.as_bytes()(usize(pos)))), {
         return(pos + i32(1));
       });
     });
@@ -254,7 +254,7 @@ impl(
     (mut(pos) : i32) = pos_param;
     (max : i32) = i32(self.src_bytes.len());
     while(pos < max, {
-      if(i32(self.src_bytes.bytes(usize(pos))) != code, {
+      if(i32(self.src_bytes.as_bytes()(usize(pos))) != code, {
         return(pos);
       });
       pos = (pos + i32(1));
@@ -269,7 +269,7 @@ impl(
     });
     while(pos > min, {
       pos = (pos - i32(1));
-      if(code != i32(self.src_bytes.bytes(usize(pos))), {
+      if(code != i32(self.src_bytes.as_bytes()(usize(pos))), {
         return(pos + i32(1));
       });
     });
@@ -300,7 +300,7 @@ impl(
 
       (mut(done) : bool) = false;
       while((first < last) && ((line_indent < indent) && !done), {
-        (ch : i32) = i32(self.src_bytes.bytes(usize(first)));
+        (ch : i32) = i32(self.src_bytes.as_bytes()(usize(first)));
         cond(
           is_space(ch) => {
             if(ch == i32(0x09), {

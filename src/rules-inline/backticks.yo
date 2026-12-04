@@ -13,7 +13,7 @@ pragma(Pragma.AllowUnsafe);
 
 backtick :: (fn(state : *StateInline, silent : bool) -> bool)({
   (mut(pos) : i32) = state.*.pos;
-  (ch : i32) = i32(state.*.src_bytes.bytes(usize(pos)));
+  (ch : i32) = i32(state.*.src_bytes.as_bytes()(usize(pos)));
 
   if(ch != i32(0x60), {
     return(false);
@@ -24,7 +24,7 @@ backtick :: (fn(state : *StateInline, silent : bool) -> bool)({
   (max : i32) = state.*.pos_max;
 
   // scan marker length
-  while((pos < max) && (i32(state.*.src_bytes.bytes(usize(pos))) == i32(0x60)), {
+  while((pos < max) && (i32(state.*.src_bytes.as_bytes()(usize(pos))) == i32(0x60)), {
     pos = (pos + i32(1));
   });
 
@@ -66,7 +66,7 @@ backtick :: (fn(state : *StateInline, silent : bool) -> bool)({
     (mut(match_start) : i32) = i32(-1);
     (mut(scan) : i32) = match_end;
     while((scan < max) && (match_start == i32(-1)), {
-      if(i32(state.*.src_bytes.bytes(usize(scan))) == i32(0x60), {
+      if(i32(state.*.src_bytes.as_bytes()(usize(scan))) == i32(0x60), {
         match_start = scan;
       }, {
         scan = (scan + i32(1));
@@ -80,7 +80,7 @@ backtick :: (fn(state : *StateInline, silent : bool) -> bool)({
       match_end = (match_start + i32(1));
 
       // scan closer length
-      while((match_end < max) && (i32(state.*.src_bytes.bytes(usize(match_end))) == i32(0x60)), {
+      while((match_end < max) && (i32(state.*.src_bytes.as_bytes()(usize(match_end))) == i32(0x60)), {
         match_end = (match_end + i32(1));
       });
 
