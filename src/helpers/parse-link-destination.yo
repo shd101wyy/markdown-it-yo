@@ -26,13 +26,13 @@ parse_link_destination :: (fn(input : &(str, static), start : i32, max : i32) ->
     return(result);
   });
 
-  (mut(code) : u8) = input.bytes(usize(pos));
+  (mut(code) : u8) = input.as_bytes()(usize(pos));
 
   // Parse <url> form
   if(code == u8(0x3C), {
     pos = (pos + i32(1));
     while(pos < max, {
-      code = input.bytes(usize(pos));
+      code = input.as_bytes()(usize(pos));
       cond(
         // \n - not allowed inside <...>
         (code == u8(0x0A)) => {
@@ -69,7 +69,7 @@ parse_link_destination :: (fn(input : &(str, static), start : i32, max : i32) ->
   (mut(level) : i32) = i32(0);
   (mut(done) : bool) = false;
   while((pos < max) && !done, {
-    code = input.bytes(usize(pos));
+    code = input.as_bytes()(usize(pos));
 
     cond(
       // space - end of url
@@ -82,7 +82,7 @@ parse_link_destination :: (fn(input : &(str, static), start : i32, max : i32) ->
       },
       // backslash escape
       ((code == u8(0x5C)) && ((pos + i32(1)) < max)) => {
-        if(input.bytes(usize(pos + i32(1))) == u8(0x20), {
+        if(input.as_bytes()(usize(pos + i32(1))) == u8(0x20), {
           done = true;
         }, {
           pos = (pos + i32(2));

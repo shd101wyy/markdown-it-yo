@@ -128,7 +128,7 @@ _render_fence :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32
     (mut(space_pos) : i32) = i32(0);
     (mut(found_space) : bool) = false;
     while((space_pos < i32(info_str.len())) && !found_space, {
-      (b : i32) = i32(info_str.bytes(usize(space_pos)));
+      (b : i32) = i32(info_str.as_bytes()(usize(space_pos)));
       if((b == i32(0x20)) || (b == i32(0x09)) || ((b == i32(0x0A)) || (b == i32(0x0B))) || ((b == i32(0x0C)) || (b == i32(0x0D))), {
         found_space = true;
       }, {

@@ -45,7 +45,7 @@ parse_link_title :: (fn(input : &(str, static), start_param : i32, max : i32, pr
         return(state);
       });
 
-      (marker_byte : u8) = input.bytes(usize(pos));
+      (marker_byte : u8) = input.as_bytes()(usize(pos));
       (mut(marker) : i32) = i32(marker_byte);
 
       // Must start with ", ', or (
@@ -72,7 +72,7 @@ parse_link_title :: (fn(input : &(str, static), start_param : i32, max : i32, pr
   );
 
   while((pos < max), {
-    (code : u8) = input.bytes(usize(pos));
+    (code : u8) = input.as_bytes()(usize(pos));
 
     cond(
       // Found closing marker

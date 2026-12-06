@@ -49,7 +49,7 @@ _is_safe_char :: (fn(code : u8, exclude : &(str, static)) -> bool)({
   // Check exclude list
   (mut(j) : usize) = usize(0);
   while(j < exclude.len(), {
-    if(exclude.bytes(j) == code, {
+    if(exclude.as_bytes()(j) == code, {
       return(true);
     });
     j = (j + usize(1));

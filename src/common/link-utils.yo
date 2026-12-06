@@ -22,19 +22,19 @@ _should_recode_hostname :: (fn(protocol : &String) -> bool)({
   // "http:" = 5, "https:" = 6, "mailto:" = 7
   if(len == usize(5), {
     // Check for "http:" case-insensitively
-    if(((p.bytes(usize(0)) | u8(0x20)) == u8(0x68)) && (((p.bytes(usize(1)) | u8(0x20)) == u8(0x74)) && (((p.bytes(usize(2)) | u8(0x20)) == u8(0x74)) && (((p.bytes(usize(3)) | u8(0x20)) == u8(0x70)) && (p.bytes(usize(4)) == u8(0x3A))))), {
+    if(((p.as_bytes()(usize(0)) | u8(0x20)) == u8(0x68)) && (((p.as_bytes()(usize(1)) | u8(0x20)) == u8(0x74)) && (((p.as_bytes()(usize(2)) | u8(0x20)) == u8(0x74)) && (((p.as_bytes()(usize(3)) | u8(0x20)) == u8(0x70)) && (p.as_bytes()(usize(4)) == u8(0x3A))))), {
       return(true);
     });
   });
   if(len == usize(6), {
     // Check for "https:" case-insensitively
-    if(((p.bytes(usize(0)) | u8(0x20)) == u8(0x68)) && (((p.bytes(usize(1)) | u8(0x20)) == u8(0x74)) && (((p.bytes(usize(2)) | u8(0x20)) == u8(0x74)) && (((p.bytes(usize(3)) | u8(0x20)) == u8(0x70)) && (((p.bytes(usize(4)) | u8(0x20)) == u8(0x73)) && (p.bytes(usize(5)) == u8(0x3A)))))), {
+    if(((p.as_bytes()(usize(0)) | u8(0x20)) == u8(0x68)) && (((p.as_bytes()(usize(1)) | u8(0x20)) == u8(0x74)) && (((p.as_bytes()(usize(2)) | u8(0x20)) == u8(0x74)) && (((p.as_bytes()(usize(3)) | u8(0x20)) == u8(0x70)) && (((p.as_bytes()(usize(4)) | u8(0x20)) == u8(0x73)) && (p.as_bytes()(usize(5)) == u8(0x3A)))))), {
       return(true);
     });
   });
   if(len == usize(7), {
     // Check for "mailto:" case-insensitively
-    if(((p.bytes(usize(0)) | u8(0x20)) == u8(0x6D)) && (((p.bytes(usize(1)) | u8(0x20)) == u8(0x61)) && (((p.bytes(usize(2)) | u8(0x20)) == u8(0x69)) && (((p.bytes(usize(3)) | u8(0x20)) == u8(0x6C)) && (((p.bytes(usize(4)) | u8(0x20)) == u8(0x74)) && (((p.bytes(usize(5)) | u8(0x20)) == u8(0x6F)) && (p.bytes(usize(6)) == u8(0x3A))))))), {
+    if(((p.as_bytes()(usize(0)) | u8(0x20)) == u8(0x6D)) && (((p.as_bytes()(usize(1)) | u8(0x20)) == u8(0x61)) && (((p.as_bytes()(usize(2)) | u8(0x20)) == u8(0x69)) && (((p.as_bytes()(usize(3)) | u8(0x20)) == u8(0x6C)) && (((p.as_bytes()(usize(4)) | u8(0x20)) == u8(0x74)) && (((p.as_bytes()(usize(5)) | u8(0x20)) == u8(0x6F)) && (p.as_bytes()(usize(6)) == u8(0x3A))))))), {
       return(true);
     });
   });

@@ -184,7 +184,7 @@ html_block :: (fn(state : *(StateBlock), start_line : i32, end_line : i32, silen
     return(false);
   });
 
-  if((i32(state.*.src_bytes.bytes(usize(pos))) != i32(0x3C)), {
+  if((i32(state.*.src_bytes.as_bytes()(usize(pos))) != i32(0x3C)), {
     return(false);
   });
 

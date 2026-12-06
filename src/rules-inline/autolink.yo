@@ -21,7 +21,7 @@ _is_autolink_uri_bytes :: (fn(bytes : &(str, static), start : i32, end : i32) ->
   }); // minimum: "a:"
 
   // First char must be [a-zA-Z]
-  (first : u8) = bytes.bytes(usize(start));
+  (first : u8) = bytes.as_bytes()(usize(start));
   (is_alpha : bool) = (((first >= u8(0x61)) && (first <= u8(0x7A))) || ((first >= u8(0x41)) && (first <= u8(0x5A))));
   if(!(is_alpha), {
     return(false);
@@ -31,7 +31,7 @@ _is_autolink_uri_bytes :: (fn(bytes : &(str, static), start : i32, end : i32) ->
   (mut(i) : i32) = (start + i32(1));
   (scheme_end : i32) = cond(((start + i32(33)) < end) => (start + i32(33)), true => end);
   while((i < scheme_end), {
-    (ch : u8) = bytes.bytes(usize(i));
+    (ch : u8) = bytes.as_bytes()(usize(i));
     if((ch == u8(0x3A)), {
       // Found ':' — scheme must be at least 2 chars (first + 1..31)
       (scheme_len : i32) = (i - start);
@@ -39,7 +39,7 @@ _is_autolink_uri_bytes :: (fn(bytes : &(str, static), start : i32, end : i32) ->
         // Check rest is [^\s<>]
         (mut(j) : i32) = (i + i32(1));
         while((j < end), {
-          (rc : u8) = bytes.bytes(usize(j));
+          (rc : u8) = bytes.as_bytes()(usize(j));
           // Reject whitespace (\x00-\x20), '<', '>'
           if((((rc <= u8(0x20)) || (rc == u8(0x3C))) || (rc == u8(0x3E))), {
             return(false);
@@ -79,7 +79,7 @@ _is_email_bytes :: (fn(bytes : &(str, static), start : i32, end : i32) -> bool)(
   (mut(at_pos) : i32) = i32(-1);
   (mut(i) : i32) = start;
   while((i < end), {
-    if((bytes.bytes(usize(i)) == u8(0x40)), {
+    if((bytes.as_bytes()(usize(i)) == u8(0x40)), {
       at_pos = i;
       i = end; // break
     }, {
@@ -96,7 +96,7 @@ _is_email_bytes :: (fn(bytes : &(str, static), start : i32, end : i32) -> bool)(
   // Check local part: [a-zA-Z0-9.!#$%&'*+/=?^_`{|}~\-]+
   (mut(j) : i32) = start;
   while((j < at_pos), {
-    (ch : u8) = bytes.bytes(usize(j));
+    (ch : u8) = bytes.as_bytes()(usize(j));
     (ok : bool) = cond(
       ((ch >= u8(0x61)) && (ch <= u8(0x7A))) => true,
       ((ch >= u8(0x41)) && (ch <= u8(0x5A))) => true,
@@ -136,7 +136,7 @@ _is_email_bytes :: (fn(bytes : &(str, static), start : i32, end : i32) -> bool)(
   });
 
   // First domain label
-  (first_ch : u8) = bytes.bytes(usize(dpos));
+  (first_ch : u8) = bytes.as_bytes()(usize(dpos));
   (is_alnum : bool) = ((((first_ch >= u8(0x61)) && (first_ch <= u8(0x7A))) || ((first_ch >= u8(0x41)) && (first_ch <= u8(0x5A)))) || ((first_ch >= u8(0x30)) && (first_ch <= u8(0x39))));
   if(!(is_alnum), {
     return(false);
@@ -146,7 +146,7 @@ _is_email_bytes :: (fn(bytes : &(str, static), start : i32, end : i32) -> bool)(
   // Consume label chars [a-zA-Z0-9-], max 62 more (total 63)
   (mut(label_start) : i32) = (dpos - i32(1));
   while(((dpos < end) && (dpos < (label_start + i32(63)))), {
-    (dch : u8) = bytes.bytes(usize(dpos));
+    (dch : u8) = bytes.as_bytes()(usize(dpos));
     (is_label : bool) = ((((dch >= u8(0x61)) && (dch <= u8(0x7A))) || ((dch >= u8(0x41)) && (dch <= u8(0x5A)))) || (((dch >= u8(0x30)) && (dch <= u8(0x39))) || (dch == u8(0x2D))));
     if(!(is_label), {
       // Not a label char — must be '.' for next label or end
@@ -158,17 +158,17 @@ _is_email_bytes :: (fn(bytes : &(str, static), start : i32, end : i32) -> bool)(
   });
 
   // Last char of label must not be '-'
-  if(((dpos > (at_pos + i32(2))) && (bytes.bytes(usize((dpos - i32(1)))) == u8(0x2D))), {
+  if(((dpos > (at_pos + i32(2))) && (bytes.as_bytes()(usize((dpos - i32(1)))) == u8(0x2D))), {
     return(false);
   });
 
   // Consume additional labels: \.[a-zA-Z0-9]([a-zA-Z0-9-]{0,61}[a-zA-Z0-9])?
-  while(((dpos < end) && (bytes.bytes(usize(dpos)) == u8(0x2E))), {
+  while(((dpos < end) && (bytes.as_bytes()(usize(dpos)) == u8(0x2E))), {
     dpos = (dpos + i32(1)); // skip '.'
     if((dpos >= end), {
       return(false);
     });
-    (lch : u8) = bytes.bytes(usize(dpos));
+    (lch : u8) = bytes.as_bytes()(usize(dpos));
     (is_la : bool) = ((((lch >= u8(0x61)) && (lch <= u8(0x7A))) || ((lch >= u8(0x41)) && (lch <= u8(0x5A)))) || ((lch >= u8(0x30)) && (lch <= u8(0x39))));
     if(!(is_la), {
       return(false);
@@ -176,7 +176,7 @@ _is_email_bytes :: (fn(bytes : &(str, static), start : i32, end : i32) -> bool)(
     dpos = (dpos + i32(1));
     (mut(ls) : i32) = (dpos - i32(1));
     while(((dpos < end) && (dpos < (ls + i32(63)))), {
-      (lch2 : u8) = bytes.bytes(usize(dpos));
+      (lch2 : u8) = bytes.as_bytes()(usize(dpos));
       (is_l2 : bool) = ((((lch2 >= u8(0x61)) && (lch2 <= u8(0x7A))) || ((lch2 >= u8(0x41)) && (lch2 <= u8(0x5A)))) || (((lch2 >= u8(0x30)) && (lch2 <= u8(0x39))) || (lch2 == u8(0x2D))));
       if(!(is_l2), {
         dpos = dpos;
@@ -186,7 +186,7 @@ _is_email_bytes :: (fn(bytes : &(str, static), start : i32, end : i32) -> bool)(
       });
     });
     // Last char of label must not be '-'
-    if((bytes.bytes(usize((dpos - i32(1)))) == u8(0x2D)), {
+    if((bytes.as_bytes()(usize((dpos - i32(1)))) == u8(0x2D)), {
       return(false);
     });
   });
@@ -220,7 +220,7 @@ autolink :: (fn(state : *(StateInline), silent : bool) -> bool)({
   (max : i32) = state.*.pos_max;
 
   // Must start with '<'
-  if((i32(state.*.src_bytes.bytes(usize(pos))) != i32(0x3C)), {
+  if((i32(state.*.src_bytes.as_bytes()(usize(pos))) != i32(0x3C)), {
     return(false);
   });
 
@@ -230,7 +230,7 @@ autolink :: (fn(state : *(StateInline), silent : bool) -> bool)({
   (mut(has_colon) : bool) = false;
   (mut(has_at) : bool) = false;
   while((((scan < max) && !(found_close))), {
-    (ch : i32) = i32(state.*.src_bytes.bytes(usize(scan)));
+    (ch : i32) = i32(state.*.src_bytes.as_bytes()(usize(scan)));
     if((ch == i32(0x3C)), {
       return(false);
     });

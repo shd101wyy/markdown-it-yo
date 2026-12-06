@@ -34,7 +34,7 @@ import("std/string");
 _inline_tokenize :: (fn(state : *StateInline) -> unit)({
   while(state.*.pos < state.*.pos_max, {
     // First-byte dispatch: skip rules that can't match the current byte
-    (ch : i32) = i32(state.*.src_bytes.bytes(usize(state.*.pos)));
+    (ch : i32) = i32(state.*.src_bytes.as_bytes()(usize(state.*.pos)));
     (mut(ok) : bool) = cond(
       (ch == i32(0x0A)) => newline(state, false), // \n
       (ch == i32(0x5C)) => escape_rule(state, false), // backslash

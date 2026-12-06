@@ -88,7 +88,7 @@ _last_index_of_before :: (fn(s : *(String), ch : u8, before : i32) -> i32)({
 _char_in_set :: (fn(ch : u8, set : &(str, static)) -> bool)({
   (mut(j) : usize) = usize(0);
   while((j < set.len()), {
-    if((set.bytes(j) == ch), {
+    if((set.as_bytes()(j) == ch), {
       return(true);
     });
     j = (j + usize(1));
@@ -101,7 +101,7 @@ _find_earliest :: (fn(bytes : *(ArrayList(u8)), set : &(str, static), start : us
   (mut(result) : i32) = i32(-1);
   (mut(j) : usize) = usize(0);
   while((j < set.len()), {
-    (ch : u8) = set.bytes(j);
+    (ch : u8) = set.as_bytes()(j);
     (mut(i) : usize) = start;
     while((i < bytes.*.len()), {
       if((bytes.*(i) == ch), {

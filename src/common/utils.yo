@@ -7,7 +7,7 @@ pragma(Pragma.AllowUnsafe);
 { ArrayList } :: import("std/collections/array-list");
 { Regex, RegexMatch } :: import("std/regex");
 { is_valid_entity_code, from_code_point } :: import("./char-utils.yo");
-{ html_decode } :: import("./entities.yo");
+{ decode } :: import("./entities.yo");
 { to_lower_code_point, to_upper_code_point } :: import("./unicode-casefold.yo");
 
 // ============================================================================
@@ -488,7 +488,7 @@ unescape_all :: (fn(input : String) -> String)({
 
             if(found_semi, {
               (entity_str : String) = input.substring(i, j + usize(1));
-              (decoded : String) = html_decode(&entity_str);
+              (decoded : String) = decode(&entity_str);
               if(!(decoded == entity_str), {
                 // Flush run before entity
                 if(i > run_start, {

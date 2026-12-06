@@ -50,7 +50,7 @@ html_inline :: (fn(state : *StateInline, silent : bool) -> bool)({
   (max : i32) = state.*.pos_max;
 
   // Must start with '<'
-  if(i32(state.*.src_bytes.bytes(usize(pos))) != i32(0x3C), {
+  if(i32(state.*.src_bytes.as_bytes()(usize(pos))) != i32(0x3C), {
     return(false);
   });
 
@@ -59,7 +59,7 @@ html_inline :: (fn(state : *StateInline, silent : bool) -> bool)({
   });
 
   // Quick fail on second char
-  (ch : i32) = i32(state.*.src_bytes.bytes(usize(pos + i32(1))));
+  (ch : i32) = i32(state.*.src_bytes.as_bytes()(usize(pos + i32(1))));
   if((ch != i32(0x21)) && (ch != i32(0x3F)) && ((ch != i32(0x2F)) && !_is_letter(ch)), {
     return(false);
   });

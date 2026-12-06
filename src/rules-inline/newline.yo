@@ -11,7 +11,7 @@ pragma(Pragma.AllowUnsafe);
 newline :: (fn(state : *StateInline, silent : bool) -> bool)({
   (mut(pos) : i32) = state.*.pos;
 
-  if(i32(state.*.src_bytes.bytes(usize(pos))) != i32(0x0A), {
+  if(i32(state.*.src_bytes.as_bytes()(usize(pos))) != i32(0x0A), {
     return(false);
   });
 
@@ -22,12 +22,12 @@ newline :: (fn(state : *StateInline, silent : bool) -> bool)({
     (pending_end : i32) = pos;
     (pmax : i32) = (pending_end - i32(1));
 
-    if((state.*.pending_start >= i32(0)) && (pmax >= state.*.pending_start) && (i32(state.*.src_bytes.bytes(usize(pmax))) == i32(0x20)), {
+    if((state.*.pending_start >= i32(0)) && (pmax >= state.*.pending_start) && (i32(state.*.src_bytes.as_bytes()(usize(pmax))) == i32(0x20)), {
       (pmax2 : i32) = (pmax - i32(1));
-      if((pmax2 >= state.*.pending_start) && (i32(state.*.src_bytes.bytes(usize(pmax2))) == i32(0x20)), {
+      if((pmax2 >= state.*.pending_start) && (i32(state.*.src_bytes.as_bytes()(usize(pmax2))) == i32(0x20)), {
         // Find whitespace tail
         (mut(ws) : i32) = pmax2;
-        while((ws > state.*.pending_start) && (i32(state.*.src_bytes.bytes(usize(ws - i32(1)))) == i32(0x20)), {
+        while((ws > state.*.pending_start) && (i32(state.*.src_bytes.as_bytes()(usize(ws - i32(1)))) == i32(0x20)), {
           ws = (ws - i32(1));
         });
         // Flush trimmed pending
@@ -88,7 +88,7 @@ newline :: (fn(state : *StateInline, silent : bool) -> bool)({
   pos = (pos + i32(1));
 
   // skip heading spaces for next line
-  while((pos < max) && is_space(i32(state.*.src_bytes.bytes(usize(pos)))), {
+  while((pos < max) && is_space(i32(state.*.src_bytes.as_bytes()(usize(pos)))), {
     pos = (pos + i32(1));
   });
 
