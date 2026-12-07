@@ -488,7 +488,7 @@ unescape_all :: (fn(input : String) -> String)({
 
             if(found_semi, {
               (entity_str : String) = input.substring(i, j + usize(1));
-              (decoded : String) = decode(&entity_str);
+              (decoded : String) = decode(entity_str.as_str());
               if(!(decoded == entity_str), {
                 // Flush run before entity
                 if(i > run_start, {

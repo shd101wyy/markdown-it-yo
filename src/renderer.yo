@@ -145,7 +145,7 @@ _render_fence :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32
   // TODO: highlight callback support
   if(lang_name.len() > usize(0), {
     result.*.push_str("<pre><code class=\"");
-    result.*.push_string(&options.*.lang_prefix);
+    result.*.push_str(options.*.lang_prefix.as_str());
     escape_html_to(result, str_view(&lang_name));
     result.*.push_str("\"");
     render_attrs(result, token);

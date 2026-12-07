@@ -33,7 +33,7 @@ escaped_split :: (fn(input : String) -> ArrayList(String))({
         // pipe separating cells
         (seg_bytes : ArrayList(u8)) = bytes.slice(usize(last_pos), usize(pos)).unwrap();
         (seg : String) = String.from_bytes(seg_bytes);
-        current.push_string(&seg);
+        current.push_str(seg.as_str());
         _ := result.push(current);
         current = String.new();
         last_pos = (pos + i32(1));
@@ -41,7 +41,7 @@ escaped_split :: (fn(input : String) -> ArrayList(String))({
         // escaped pipe '\|'
         (seg_bytes : ArrayList(u8)) = bytes.slice(usize(last_pos), usize(pos - i32(1))).unwrap();
         (seg : String) = String.from_bytes(seg_bytes);
-        current.push_string(&seg);
+        current.push_str(seg.as_str());
         last_pos = pos;
       });
     });
@@ -52,7 +52,7 @@ escaped_split :: (fn(input : String) -> ArrayList(String))({
 
   (tail_bytes : ArrayList(u8)) = bytes.slice(usize(last_pos), usize(max)).unwrap();
   (tail : String) = String.from_bytes(tail_bytes);
-  current.push_string(&tail);
+  current.push_str(tail.as_str());
   _ := result.push(current);
 
   result

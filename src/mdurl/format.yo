@@ -13,7 +13,7 @@ format :: (fn(url : *Url) -> String)({
   match(
     &url.*.protocol,
     .Some(p) => {
-      result.push_string(&p.*);
+      result.push_str(p.*.as_str());
     },
     .None => ()
   );
@@ -25,7 +25,7 @@ format :: (fn(url : *Url) -> String)({
   match(
     &url.*.auth,
     .Some(a) => {
-      result.push_string(&a.*);
+      result.push_str(a.*.as_str());
       result = (result + `@`);
     },
     .None => ()
@@ -37,10 +37,10 @@ format :: (fn(url : *Url) -> String)({
       // IPv6 address: wrap in brackets
       if(h.contains(`:`), {
         result = (result + `[`);
-        result.push_string(&h.*);
+        result.push_str(h.*.as_str());
         result = (result + `]`);
       }, {
-        result.push_string(&h.*);
+        result.push_str(h.*.as_str());
       });
     },
     .None => ()
@@ -50,7 +50,7 @@ format :: (fn(url : *Url) -> String)({
     &url.*.port,
     .Some(p) => {
       result = (result + `:`);
-      result.push_string(&p.*);
+      result.push_str(p.*.as_str());
     },
     .None => ()
   );
@@ -58,7 +58,7 @@ format :: (fn(url : *Url) -> String)({
   match(
     &url.*.pathname,
     .Some(p) => {
-      result.push_string(&p.*);
+      result.push_str(p.*.as_str());
     },
     .None => ()
   );
@@ -66,7 +66,7 @@ format :: (fn(url : *Url) -> String)({
   match(
     &url.*.search,
     .Some(s) => {
-      result.push_string(&s.*);
+      result.push_str(s.*.as_str());
     },
     .None => ()
   );
@@ -74,7 +74,7 @@ format :: (fn(url : *Url) -> String)({
   match(
     &url.*.hash,
     .Some(h) => {
-      result.push_string(&h.*);
+      result.push_str(h.*.as_str());
     },
     .None => ()
   );

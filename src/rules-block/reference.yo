@@ -72,7 +72,7 @@ _try_get_next_line :: (
   (line_pos : i32) = (state.*.b_marks(usize(next_line.*)) + state.*.t_shift(usize(next_line.*)));
   (line_max : i32) = state.*.e_marks(usize(next_line.*));
   (line_content : String) = byte_substring(state.*.src_bytes, line_pos, (line_max + i32(1)));
-  buf.*.push_string(&line_content);
+  buf.*.push_str(line_content.as_str());
   str_max.* = i32(buf.*.len());
   next_line.* = (next_line.* + i32(1));
   true

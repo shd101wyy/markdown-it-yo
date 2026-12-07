@@ -187,7 +187,7 @@ entity :: (fn(state : *StateInline, silent : bool) -> bool)({
       (match_end : i32) = (scan + i32(1));
       (matched : String) = byte_substring(state.*.src_bytes, pos, match_end);
       (matched_markup : &(str, static)) = byte_str_slice(state.*.src_bytes, pos, match_end);
-      (decoded : String) = decode(&matched);
+      (decoded : String) = decode(matched.as_str());
       if(!(decoded == matched), {
         if(!silent, {
           (token : Token) = Token(
