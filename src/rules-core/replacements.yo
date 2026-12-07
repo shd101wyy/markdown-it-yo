@@ -51,14 +51,14 @@ _replace_scoped_abbrs :: (fn(content : String) -> String)({
   (registered : String) = from_code_point(i32(0xAE));
   (trademark : String) = from_code_point(i32(0x2122));
   (mut(result) : String) = content;
-  result = result.replace(`(c)`, &copyright);
-  result = result.replace(`(C)`, &copyright);
-  result = result.replace(`(r)`, &registered);
-  result = result.replace(`(R)`, &registered);
-  result = result.replace(`(tm)`, &trademark);
-  result = result.replace(`(TM)`, &trademark);
-  result = result.replace(`(Tm)`, &trademark);
-  result = result.replace(`(tM)`, &trademark);
+  result = result.replace(`(c)`, copyright.as_str());
+  result = result.replace(`(C)`, copyright.as_str());
+  result = result.replace(`(r)`, registered.as_str());
+  result = result.replace(`(R)`, registered.as_str());
+  result = result.replace(`(tm)`, trademark.as_str());
+  result = result.replace(`(TM)`, trademark.as_str());
+  result = result.replace(`(Tm)`, trademark.as_str());
+  result = result.replace(`(tM)`, trademark.as_str());
   result
 });
 
@@ -291,12 +291,12 @@ _replace_rare :: (fn(content : String) -> String)({
   (ellipsis : String) = from_code_point(i32(0x2026));
 
   // Step 1: +- → ±
-  (mut(result) : String) = content.replace(`+-`, &plus_minus);
+  (mut(result) : String) = content.replace(`+-`, plus_minus.as_str());
   // Step 2: 2+ consecutive dots → …
   result = _collapse_dots(result);
   // Step 3: ?… → ?.., !… → !..
-  result = result.replace(`?${ellipsis}`, `?..`);
-  result = result.replace(`!${ellipsis}`, `!..`);
+  result = result.replace(`?${ellipsis}`, "?..");
+  result = result.replace(`!${ellipsis}`, "!..");
   // Step 4: 4+ consecutive ? or ! → 3 of the same
   result = _collapse_excl_question(result);
   // Step 5: 2+ consecutive commas → single comma

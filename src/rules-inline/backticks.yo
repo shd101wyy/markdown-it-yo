@@ -92,7 +92,7 @@ backtick :: (fn(state : *StateInline, silent : bool) -> bool)({
           // Extract content between opener and closer
           (raw_content : String) = byte_substring(state.*.src_bytes, pos, match_start);
           // Replace newlines with spaces and strip leading/trailing single space
-          (mut(content) : String) = raw_content.replace(`\n`, ` `);
+          (mut(content) : String) = raw_content.replace(`\n`, " ");
           // Apply the regex-like rule: /^ (.+) $/ → strip one leading + trailing space
           (content_len : usize) = content.len();
           if((content_len >= usize(3)) && content.starts_with(` `) && content.ends_with(` `), {

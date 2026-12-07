@@ -259,7 +259,7 @@ _join_dot :: (fn(parts : *(ArrayList(String))) -> String)({
     if((i > usize(0)), {
       result = (result + `.`);
     });
-    result.push_string(&parts.*(i));
+    result.push_str(parts.*(i).as_str());
     i = (i + usize(1));
   });
   result

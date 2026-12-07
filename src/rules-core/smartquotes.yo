@@ -50,8 +50,8 @@ derive(_QuoteEntry, Copy, Clone);
 _replace_at :: (fn(s : String, index : usize, ch : &String) -> String)({
   (mut(before) : String) = s.substring(usize(0), index);
   (after : String) = s.substring(index + usize(1), s.len());
-  before.push_string(ch);
-  before.push_string(&after);
+  before.push_str(ch.as_str());
+  before.push_str(after.as_str());
   before
 });
 
