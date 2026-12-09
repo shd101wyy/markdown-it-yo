@@ -54,7 +54,7 @@ test("Ruler — at replaces rule", {
   assert(rules.len() == usize(1), "should still have 1 rule after replace");
 
   // Verify the replacement function works
-  replaced_fn := rules.get(usize(0)).unwrap();
+  replaced_fn := rules.get(usize(0)).copied().unwrap();
   result := replaced_fn(i32(5));
   assert(result == i32(105), "replaced rule should add 100");
 });
@@ -70,9 +70,9 @@ test("Ruler — before inserts rule", {
   assert(rules.len() == usize(3), "should have 3 rules after before");
 
   // Verify the order: rule1, rule1.5, rule2
-  fn1 := rules.get(usize(0)).unwrap();
-  fn15 := rules.get(usize(1)).unwrap();
-  fn2 := rules.get(usize(2)).unwrap();
+  fn1 := rules.get(usize(0)).copied().unwrap();
+  fn15 := rules.get(usize(1)).copied().unwrap();
+  fn2 := rules.get(usize(2)).copied().unwrap();
   assert(fn1(i32(0)) == i32(0), "first rule should return x");
   assert(fn15(i32(0)) == i32(50), "second rule should add 50");
   assert(fn2(i32(0)) == i32(1), "third rule should add 1");
@@ -89,9 +89,9 @@ test("Ruler — after inserts rule", {
   assert(rules.len() == usize(3), "should have 3 rules after after");
 
   // Verify the order: rule1, rule1.5, rule2
-  fn1 := rules.get(usize(0)).unwrap();
-  fn15 := rules.get(usize(1)).unwrap();
-  fn2 := rules.get(usize(2)).unwrap();
+  fn1 := rules.get(usize(0)).copied().unwrap();
+  fn15 := rules.get(usize(1)).copied().unwrap();
+  fn2 := rules.get(usize(2)).copied().unwrap();
   assert(fn1(i32(0)) == i32(0), "first rule should return x");
   assert(fn15(i32(0)) == i32(50), "second rule should add 50");
   assert(fn2(i32(0)) == i32(1), "third rule should add 1");
@@ -110,7 +110,7 @@ test("Ruler — enable_only", {
 
   rules := r.get_rules(``);
   assert(rules.len() == usize(1), "should have only 1 active rule");
-  fn2 := rules.get(usize(0)).unwrap();
+  fn2 := rules.get(usize(0)).copied().unwrap();
   assert(fn2(i32(0)) == i32(1), "active rule should be rule2");
 });
 

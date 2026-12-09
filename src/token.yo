@@ -202,7 +202,7 @@ impl(
       (idx >= i32(0)) => match(
         &self.*.attrs,
         .Some(attrs) => {
-          (pair : StringPair) = attrs.get_cloned(usize(idx)).unwrap();
+          (pair : StringPair) = attrs.get(usize(idx)).cloned().unwrap();
           (result : Option(String)) = .Some(pair.value.clone());
           result
         },
@@ -229,7 +229,7 @@ impl(
       match(
         attrs_place,
         .Some(mut(attrs)) => {
-          (existing : StringPair) = attrs.get_cloned(usize(idx)).unwrap();
+          (existing : StringPair) = attrs.get(usize(idx)).cloned().unwrap();
           attrs(usize(idx)) = StringPair(
             name : name,
             value : `${existing.value} ${value}`

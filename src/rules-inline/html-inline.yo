@@ -13,8 +13,8 @@ pragma(Pragma.AllowUnsafe);
 { byte_substring, str_view } :: import("../common/utils.yo");
 
 // Cached regex patterns (compiled once at startup)
-_link_open_re := Regex.new_with_flags(`^<a[>\\s]`, `i`).unwrap();
-_link_close_re := Regex.new_with_flags(`^</a\\s*>`, `i`).unwrap();
+_link_open_re := Regex.new_with_flags("^<a[>\\s]", "i").unwrap();
+_link_close_re := Regex.new_with_flags("^</a\\s*>", "i").unwrap();
 
 _is_letter :: (fn(ch : i32) -> bool)({
   (lc : i32) = (ch | i32(0x20));
@@ -23,7 +23,7 @@ _is_letter :: (fn(ch : i32) -> bool)({
 
 _is_link_open :: (fn(s : &String) -> bool)(
   match(
-    _link_open_re.find(s.to_lowercase()),
+    _link_open_re.find(s.to_lowercase().as_str()),
     .Some(_) => true,
     .None => false
   )
@@ -31,14 +31,14 @@ _is_link_open :: (fn(s : &String) -> bool)(
 
 _is_link_close :: (fn(s : &String) -> bool)(
   match(
-    _link_close_re.find(s.to_lowercase()),
+    _link_close_re.find(s.to_lowercase().as_str()),
     .Some(_) => true,
     .None => false
   )
 );
 
 // Cached HTML tag regex (compiled once at startup)
-_html_tag_re := Regex.new(html_re().HTML_TAG_RE_STR).unwrap();
+_html_tag_re := Regex.new(html_re().HTML_TAG_RE_STR.as_str()).unwrap();
 
 html_inline :: (fn(state : *StateInline, silent : bool) -> bool)({
   // HTML option must be enabled
@@ -68,7 +68,7 @@ html_inline :: (fn(state : *StateInline, silent : bool) -> bool)({
   (remaining : String) = byte_substring(state.*.src_bytes, pos, max);
 
   match(
-    _html_tag_re.find(&remaining),
+    _html_tag_re.find(remaining.as_str()),
     .Some(m) => {
       if(!silent, {
         (mut(tok) : Token) = state_push(state, .TT_HTML_INLINE, "", i32(0));

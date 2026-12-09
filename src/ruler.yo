@@ -55,7 +55,7 @@ impl(
     (mut(i) : i32) = i32(0);
     (len : i32) = i32(self.*._rules.len());
     while(i < len, {
-      (rule : RuleEntry(F)) = self.*._rules.get_cloned(usize(i)).unwrap();
+      (rule : RuleEntry(F)) = self.*._rules.get(usize(i)).cloned().unwrap();
       if(rule.name == name.*, {
         return(i);
       });
@@ -72,16 +72,16 @@ impl(
     (mut(i) : i32) = i32(0);
     (len : i32) = i32(self.*._rules.len());
     while(i < len, {
-      (rule : RuleEntry(F)) = self.*._rules.get_cloned(usize(i)).unwrap();
+      (rule : RuleEntry(F)) = self.*._rules.get(usize(i)).cloned().unwrap();
       if(rule.enabled, {
         (mut(j) : i32) = i32(0);
         (alt_len : i32) = i32(rule.alt.len());
         while(j < alt_len, {
-          (alt_name : String) = rule.alt.get_cloned(usize(j)).unwrap();
+          (alt_name : String) = rule.alt.get(usize(j)).cloned().unwrap();
           (mut(found) : bool) = false;
           (mut(k) : i32) = i32(0);
           while(k < i32(chains.len()), {
-            if(chains.get_cloned(usize(k)).unwrap() == alt_name, {
+            if(chains.get(usize(k)).cloned().unwrap() == alt_name, {
               found = true;
             });
             k = (k + i32(1));
@@ -101,18 +101,18 @@ impl(
     (mut(ci) : i32) = i32(0);
     (chains_len : i32) = i32(chains.len());
     while(ci < chains_len, {
-      (chain : String) = chains.get_cloned(usize(ci)).unwrap();
+      (chain : String) = chains.get(usize(ci)).cloned().unwrap();
       (mut(chain_rules) : ArrayList(F)) = ArrayList(F).new();
 
       (mut(ri) : i32) = i32(0);
       while(ri < len, {
-        (rule : RuleEntry(F)) = self.*._rules.get_cloned(usize(ri)).unwrap();
+        (rule : RuleEntry(F)) = self.*._rules.get(usize(ri)).cloned().unwrap();
         if(rule.enabled, {
           if(chain.len() > usize(0), {
             (mut(found_alt) : bool) = false;
             (mut(ai) : i32) = i32(0);
             while(ai < i32(rule.alt.len()), {
-              if(rule.alt.get_cloned(usize(ai)).unwrap() == chain, {
+              if(rule.alt.get(usize(ai)).cloned().unwrap() == chain, {
                 found_alt = true;
               });
               ai = (ai + i32(1));
@@ -138,7 +138,7 @@ impl(
     (index : i32) = self._find(&name);
     assert(index != i32(-1), "Parser rule not found");
 
-    (old_rule : RuleEntry(F)) = self.*._rules.get_cloned(usize(index)).unwrap();
+    (old_rule : RuleEntry(F)) = self.*._rules.get(usize(index)).cloned().unwrap();
     self.*._rules(usize(index)) = RuleEntry(F)(
       name : name,
       enabled : old_rule.enabled,
@@ -200,7 +200,7 @@ impl(
     (mut(i) : i32) = i32(0);
     (len : i32) = i32(list.len());
     while(i < len, {
-      (name : String) = list.get_cloned(usize(i)).unwrap();
+      (name : String) = list.get(usize(i)).cloned().unwrap();
       (idx : i32) = self._find(&name);
 
       if(idx < i32(0), {
@@ -237,7 +237,7 @@ impl(
     (mut(i) : i32) = i32(0);
     (len : i32) = i32(list.len());
     while(i < len, {
-      (name : String) = list.get_cloned(usize(i)).unwrap();
+      (name : String) = list.get(usize(i)).cloned().unwrap();
       (idx : i32) = self._find(&name);
 
       if(idx < i32(0), {
@@ -268,7 +268,7 @@ impl(
     match(
       &self.*._cache,
       .Some(cache) => match(
-        cache.get_cloned(&chain_name),
+        cache.get(&chain_name).cloned(),
         .Some(rules) => rules,
         .None => ArrayList(F).new()
       ),

@@ -82,7 +82,7 @@ table :: (fn(state : *(StateBlock), start_line : i32, end_line : i32, silent : b
 
   // Parse alignment info from separator line
   (line_text : String) = table_get_line(state, (start_line + i32(1)));
-  (columns : ArrayList(String)) = line_text.split(`|`);
+  (columns : ArrayList(String)) = line_text.split("|");
   (mut(aligns) : ArrayList(String)) = ArrayList(String).new();
 
   (mut(ci) : i32) = i32(0);
@@ -147,7 +147,7 @@ table :: (fn(state : *(StateBlock), start_line : i32, end_line : i32, silent : b
 
   // Parse header row
   (header_text : String) = table_get_line(state, start_line).trim();
-  if(header_text.find(`|`).is_none(), {
+  if(header_text.find("|").is_none(), {
     return(false);
   });
   if(((state.*.s_count(usize(start_line)) - state.*.blk_indent) >= i32(4)), {

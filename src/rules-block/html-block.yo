@@ -27,8 +27,8 @@ _build_html_sequences :: (fn() -> ArrayList(HtmlSequence))({
   // Sequence 0: <script|pre|style|textarea ...>
   _ := seqs.push(
     HtmlSequence(
-      open_re : Regex.new_with_flags(`^<(script|pre|style|textarea)(\\s|>|$)`, `i`).unwrap(),
-      close_re : Regex.new_with_flags(`</(script|pre|style|textarea)>`, `i`).unwrap(),
+      open_re : Regex.new_with_flags("^<(script|pre|style|textarea)(\\s|>|$)", "i").unwrap(),
+      close_re : Regex.new_with_flags("</(script|pre|style|textarea)>", "i").unwrap(),
       can_terminate : true
     )
   );
@@ -36,8 +36,8 @@ _build_html_sequences :: (fn() -> ArrayList(HtmlSequence))({
   // Sequence 1: <!-- (comment)
   _ := seqs.push(
     HtmlSequence(
-      open_re : Regex.new(`^<!--`).unwrap(),
-      close_re : Regex.new(`-->`).unwrap(),
+      open_re : Regex.new("^<!--").unwrap(),
+      close_re : Regex.new("-->").unwrap(),
       can_terminate : true
     )
   );
@@ -45,8 +45,8 @@ _build_html_sequences :: (fn() -> ArrayList(HtmlSequence))({
   // Sequence 2: <? (processing instruction)
   _ := seqs.push(
     HtmlSequence(
-      open_re : Regex.new(`^<\\?`).unwrap(),
-      close_re : Regex.new(`\\?>`).unwrap(),
+      open_re : Regex.new("^<\\?").unwrap(),
+      close_re : Regex.new("\\?>").unwrap(),
       can_terminate : true
     )
   );
@@ -54,8 +54,8 @@ _build_html_sequences :: (fn() -> ArrayList(HtmlSequence))({
   // Sequence 3: <![A-Z] (declaration)
   _ := seqs.push(
     HtmlSequence(
-      open_re : Regex.new(`^<![A-Z]`).unwrap(),
-      close_re : Regex.new(`>`).unwrap(),
+      open_re : Regex.new("^<![A-Z]").unwrap(),
+      close_re : Regex.new(">").unwrap(),
       can_terminate : true
     )
   );
@@ -63,8 +63,8 @@ _build_html_sequences :: (fn() -> ArrayList(HtmlSequence))({
   // Sequence 4: <![CDATA[ (CDATA)
   _ := seqs.push(
     HtmlSequence(
-      open_re : Regex.new(`^<!\\[CDATA\\[`).unwrap(),
-      close_re : Regex.new(`\\]\\]>`).unwrap(),
+      open_re : Regex.new("^<!\\[CDATA\\[").unwrap(),
+      close_re : Regex.new("\\]\\]>").unwrap(),
       can_terminate : true
     )
   );
@@ -147,8 +147,8 @@ _build_html_sequences :: (fn() -> ArrayList(HtmlSequence))({
 
   _ := seqs.push(
     HtmlSequence(
-      open_re : Regex.new_with_flags(`^</?(${block_names_pattern})(\\s|/?>|$)`, `i`).unwrap(),
-      close_re : Regex.new(`^$`).unwrap(),
+      open_re : Regex.new_with_flags(`^</?(${block_names_pattern})(\\s|/?>|$)`.as_str(), "i").unwrap(),
+      close_re : Regex.new("^$").unwrap(),
       can_terminate : true
     )
   );
@@ -157,8 +157,8 @@ _build_html_sequences :: (fn() -> ArrayList(HtmlSequence))({
   (patterns : HtmlRegexPatterns) = html_re();
   _ := seqs.push(
     HtmlSequence(
-      open_re : Regex.new(`${patterns.HTML_OPEN_CLOSE_TAG_RE_STR}\\s*$`).unwrap(),
-      close_re : Regex.new(`^$`).unwrap(),
+      open_re : Regex.new(`${patterns.HTML_OPEN_CLOSE_TAG_RE_STR}\\s*$`.as_str()).unwrap(),
+      close_re : Regex.new("^$").unwrap(),
       can_terminate : false
     )
   );
@@ -199,7 +199,7 @@ html_block :: (fn(state : *(StateBlock), start_line : i32, end_line : i32, silen
   (mut(found) : bool) = false;
   while(((seq_idx < i32(seqs.*.len())) && (!(found))), {
     (seq : *HtmlSequence) = addr_of(seqs.*(usize(seq_idx)));
-    if(seq.*.open_re.is_match(&line_text), {
+    if(seq.*.open_re.is_match(line_text.as_str()), {
       found = true;
     }, {
       seq_idx = (seq_idx + i32(1));
@@ -221,7 +221,7 @@ html_block :: (fn(state : *(StateBlock), start_line : i32, end_line : i32, silen
   // If we are here - we detected HTML block.
   // Let's roll down till block end.
   (matched_seq : *HtmlSequence) = addr_of(seqs.*(usize(seq_idx)));
-  if(!(matched_seq.*.close_re.is_match(&line_text)), {
+  if(!(matched_seq.*.close_re.is_match(line_text.as_str())), {
     (mut(scanning) : bool) = true;
     while(((next_line < end_line) && scanning), {
       if((state.*.s_count(usize(next_line)) < state.*.blk_indent), {
@@ -231,7 +231,7 @@ html_block :: (fn(state : *(StateBlock), start_line : i32, end_line : i32, silen
         (m : i32) = state.*.e_marks(usize(next_line));
         (lt : String) = byte_substring(state.*.src_bytes, p, m);
 
-        if(matched_seq.*.close_re.is_match(&lt), {
+        if(matched_seq.*.close_re.is_match(lt.as_str()), {
           if((lt.len() != usize(0)), {
             next_line = (next_line + i32(1));
           });
