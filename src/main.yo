@@ -77,7 +77,7 @@ _read_file :: (fn(path : String) -> Option(String))({
       (mut(j) : usize) = usize(0);
       while(j < n, {
         match(
-          buf.get(j),
+          buf.get(j).copied(),
           .Some(b) => {
             _ := result.push(b);
           },
@@ -113,7 +113,7 @@ _read_stdin :: (fn() -> String)({
     (mut(j) : usize) = usize(0);
     while(j < n, {
       match(
-        chunk.get(j),
+        chunk.get(j).copied(),
         .Some(b) => {
           _ := buf.push(b);
         },
@@ -148,7 +148,7 @@ main :: (fn() -> unit)({
 
   (mut(ai) : usize) = usize(1);
   while(ai < argv.len(), {
-    (arg : String) = argv.get_cloned(ai).unwrap();
+    (arg : String) = argv.get(ai).cloned().unwrap();
     cond(
       ((arg == `--help`) || (arg == `-h`)) => {
         _ := unsafe(fputs((*char)((*u8)("markdown-it-yo — Markdown to HTML converter\n\nUsage:\n  markdown-it-yo [options] <file>   Render file to stdout\n  cat file.md | markdown-it-yo -   Read from stdin\n\nOptions:\n  --html            Enable HTML tags in source\n  --typographer     Enable typographic replacements\n  --no-lang-prefix  Remove language prefix from fenced code blocks\n  --commonmark      Use CommonMark preset\n  --repeat N        Run N iterations (for benchmarking)\n  -h, --help        Show this help\n")), stdout));
@@ -172,7 +172,7 @@ main :: (fn() -> unit)({
       (arg == `--repeat`) => {
         ai = (ai + usize(1));
         if(ai < argv.len(), {
-          (nstr : String) = argv.get_cloned(ai).unwrap();
+          (nstr : String) = argv.get(ai).cloned().unwrap();
           repeat_count = nstr.parse(i32).unwrap_or(i32(1));
         });
       },

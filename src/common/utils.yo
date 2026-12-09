@@ -237,8 +237,8 @@ is_md_ascii_punct :: (fn(ch : i32) -> bool)(
 // ============================================================================
 
 // Cached regex patterns
-_unescape_md_re := Regex.new(String.from("\\\\([!\"#$%&'()*+,\\-./:;<=>?@[\\\\\\]^_`{|}~])")).unwrap();
-_normalize_ref_re := Regex.new_with_flags(`\\s+`, `g`).unwrap();
+_unescape_md_re := Regex.new("\\\\([!\"#$%&'()*+,\\-./:;<=>?@[\\\\\\]^_`{|}~])").unwrap();
+_normalize_ref_re := Regex.new_with_flags("\\s+", "g").unwrap();
 
 // Remove backslash escapes from markdown: \* → *
 unescape_md :: (fn(input : String) -> String)({
@@ -246,7 +246,7 @@ unescape_md :: (fn(input : String) -> String)({
     return(input);
   });
 
-  _unescape_md_re.replace(&input, String.from("$1"))
+  _unescape_md_re.replace(input.as_str(), "$1")
 });
 
 // ============================================================================
@@ -258,7 +258,7 @@ unescape_md :: (fn(input : String) -> String)({
 // matching JS markdown-it behavior.
 normalize_reference :: (fn(input : String) -> String)({
   (trimmed : String) = input.trim();
-  (collapsed : String) = _normalize_ref_re.replace_all(&trimmed, ` `);
+  (collapsed : String) = _normalize_ref_re.replace_all(trimmed.as_str(), " ");
   collapsed.to_lowercase().to_uppercase()
 });
 

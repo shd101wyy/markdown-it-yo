@@ -117,7 +117,7 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
     });
 
     (env : *Env) = state.*.env;
-    (ref_opt : Option(Reference)) = env.*.references.get_cloned(&label);
+    (ref_opt : Option(Reference)) = env.*.references.get(&label).cloned();
     match(
       ref_opt,
       .Some(Reference(href : r_href, title : r_title)) => {
