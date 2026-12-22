@@ -144,7 +144,7 @@ impl(
     )
   ),
   // Search attribute index by name.
-  attr_index : (fn(self : *(Self), name : &String) -> i32)(
+  attr_index : (fn(self : *Self, name : &String) -> i32)(
     match(
       &self.*.attrs,
       .None => i32(-1),
@@ -152,8 +152,8 @@ impl(
         (mut(i) : i32) = i32(0);
         (len : i32) = i32(attrs.len());
         (mut(result) : i32) = i32(-1);
-        while(((i < len) && (result == i32(-1))), {
-          if((attrs(usize(i)).name == name.*), {
+        while((i < len) && (result == i32(-1)), {
+          if(attrs(usize(i)).name == name.*, {
             result = i;
           });
           i = (i + i32(1));
@@ -163,7 +163,7 @@ impl(
     )
   ),
   // Add [name, value] attribute to list. Init attrs if necessary.
-  attr_push : (fn(self : *(Self), attr_data : StringPair) -> unit)({
+  attr_push : (fn(self : *Self, attr_data : StringPair) -> unit)({
     attrs_place := &mut self.*.attrs;
     match(
       attrs_place,
@@ -178,11 +178,11 @@ impl(
     );
   }),
   // Set `name` attribute to `value`. Override old value if exists.
-  attr_set : (fn(self : *(Self), name : String, value : String) -> unit)({
+  attr_set : (fn(self : *Self, name : String, value : String) -> unit)({
     (idx : i32) = self.attr_index(&name);
     (attr_data : StringPair) = StringPair(name : name, value : value);
 
-    if((idx < i32(0)), {
+    if(idx < i32(0), {
       self.attr_push(attr_data);
     }, {
       attrs_place := &mut self.*.attrs;
@@ -196,7 +196,7 @@ impl(
     });
   }),
   // Get the value of attribute `name`, or .None if it does not exist.
-  attr_get : (fn(self : *(Self), name : String) -> Option(String))({
+  attr_get : (fn(self : *Self, name : String) -> Option(String))({
     (idx : i32) = self.attr_index(&name);
     cond(
       (idx >= i32(0)) => match(
@@ -219,10 +219,10 @@ impl(
   }),
   // Join value to existing attribute via space. Or create a new attribute if not
   // exists. Useful to operate with token classes.
-  attr_join : (fn(self : *(Self), name : String, value : String) -> unit)({
+  attr_join : (fn(self : *Self, name : String, value : String) -> unit)({
     (idx : i32) = self.attr_index(&name);
 
-    if((idx < i32(0)), {
+    if(idx < i32(0), {
       self.attr_push(StringPair(name : name, value : value));
     }, {
       attrs_place := &mut self.*.attrs;
