@@ -13,7 +13,7 @@ A high-performance Markdown parser written in [Yo](https://github.com/shd101wyy/
 
 ## Prerequisites
 
-- [Yo compiler](https://www.npmjs.com/package/@shd101wyy/yo) (`npm install -g @shd101wyy/yo`)
+- [Yo compiler](https://github.com/shd101wyy/Yo), the version in `.yo-version` (`curl -sSL https://shd101wyy.github.io/Yo/install.sh | sh -s -- --version "$(cat .yo-version)"`)
 - A C compiler (clang recommended)
 
 ## Build

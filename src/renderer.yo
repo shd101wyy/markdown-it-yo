@@ -42,7 +42,7 @@ render_token :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32,
   });
 
   // Insert a newline before this tag if prev token was hidden
-  if((token.*.block) && (token.*.nesting != i32(-1)) && (idx > i32(0)), {
+  if(token.*.block && (token.*.nesting != i32(-1)) && (idx > i32(0)), {
     (prev : *Token) = addr_of(tokens(usize(idx - i32(1))));
     if(prev.*.hidden, {
       result.*.push_str("\n");
@@ -116,7 +116,7 @@ _render_code_block :: (fn(result : *String, tokens : &mut ArrayList(Token), idx 
 _render_fence :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32, options : &Options) -> unit)({
   (token : *Token) = addr_of(tokens(usize(idx)));
   (info : String) = cond(
-    (token.*.info.len() > usize(0)) => unescape_all(String.from(token.*.info)).trim(),
+    (token.*.info.len() > usize(0)) => unescape_all(String.from(token.*.info)).trim().to_owned(),
     true => String.new()
   );
 

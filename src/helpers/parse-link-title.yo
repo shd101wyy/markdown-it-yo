@@ -41,7 +41,7 @@ parse_link_title :: (fn(input : &(str, static), start_param : i32, max : i32, pr
       );
     },
     .None => {
-      if((pos >= max), {
+      if(pos >= max, {
         return(state);
       });
 
@@ -49,7 +49,7 @@ parse_link_title :: (fn(input : &(str, static), start_param : i32, max : i32, pr
       (mut(marker) : i32) = i32(marker_byte);
 
       // Must start with ", ', or (
-      if(((marker != i32(0x22)) && ((marker != i32(0x27)) && (marker != i32(0x28)))), {
+      if((marker != i32(0x22)) && ((marker != i32(0x27)) && (marker != i32(0x28))), {
         return(state);
       });
 
@@ -57,7 +57,7 @@ parse_link_title :: (fn(input : &(str, static), start_param : i32, max : i32, pr
       pos = (pos + i32(1));
 
       // if opening marker is "(", switch to closing marker ")"
-      if((marker == i32(0x28)), {
+      if(marker == i32(0x28), {
         marker = i32(0x29);
       });
 
@@ -71,7 +71,7 @@ parse_link_title :: (fn(input : &(str, static), start_param : i32, max : i32, pr
     }
   );
 
-  while((pos < max), {
+  while(pos < max, {
     (code : u8) = input.as_bytes()(usize(pos));
 
     cond(

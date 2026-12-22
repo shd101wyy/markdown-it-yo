@@ -257,7 +257,7 @@ unescape_md :: (fn(input : String) -> String)({
 // Uses .toLowerCase().toUpperCase() to normalize Unicode case variants,
 // matching JS markdown-it behavior.
 normalize_reference :: (fn(input : String) -> String)({
-  (trimmed : String) = input.trim();
+  (trimmed : String) = input.trim().to_owned();
   (collapsed : String) = _normalize_ref_re.replace_all(trimmed.as_str(), " ");
   collapsed.to_lowercase().to_uppercase()
 });

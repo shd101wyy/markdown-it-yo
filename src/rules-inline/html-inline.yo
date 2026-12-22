@@ -42,7 +42,7 @@ _html_tag_re := Regex.new(html_re().HTML_TAG_RE_STR.as_str()).unwrap();
 
 html_inline :: (fn(state : *StateInline, silent : bool) -> bool)({
   // HTML option must be enabled
-  if(!(state.*.html_enabled), {
+  if(!state.*.html_enabled, {
     return(false);
   });
 
