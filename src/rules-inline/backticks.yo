@@ -97,7 +97,7 @@ backtick :: (fn(state : *StateInline, silent : bool) -> bool)({
           (content_len : usize) = content.len();
           if((content_len >= usize(3)) && content.starts_with(` `) && content.ends_with(` `), {
             // Check it's not all spaces
-            (trimmed : String) = content.trim();
+            (trimmed : String) = content.trim().to_owned();
             if(trimmed.len() > usize(0), {
               content = content.substring(usize(1), content_len - usize(1));
             });

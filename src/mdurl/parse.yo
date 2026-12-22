@@ -342,7 +342,7 @@ _has_auth_pattern :: (fn(rest : *(String)) -> bool)({
 // Parse a URL string into a Url struct
 parse :: (fn(url_str : String, slashes_denote_host : bool) -> Url)({
   (mut(u) : Url) = Url.new();
-  (mut(rest) : String) = url_str.trim();
+  (mut(rest) : String) = url_str.trim().to_owned();
 
   // Fast path for simple paths (no hash, no protocol)
   if((!(slashes_denote_host) && (_index_of(addr_of(url_str), u8(0x23)) < i32(0))), {

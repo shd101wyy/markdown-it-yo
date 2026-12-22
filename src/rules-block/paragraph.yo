@@ -56,7 +56,7 @@ paragraph :: (
     });
   });
 
-  (content : String) = state.*.get_lines(start_line, next_line, state.*.blk_indent, false).trim();
+  (content : String) = state.*.get_lines(start_line, next_line, state.*.blk_indent, false).trim().to_owned();
 
   state.*.line = next_line;
 
