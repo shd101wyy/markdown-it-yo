@@ -10,73 +10,87 @@ pragma(Pragma.AllowUnsafe);
 format :: (fn(url : *Url) -> String)({
   (mut(result) : String) = String.new();
 
-  match(
-    &url.*.protocol,
-    .Some(p) => {
-      result.push_str(p.*.as_str());
-    },
-    .None => ()
+  unsafe(
+    match(
+      &url.*.protocol,
+      .Some(p) => {
+        result.push_str(p.*.as_str());
+      },
+      .None => ()
+    )
   );
 
-  if(url.*.slashes, {
+  if(unsafe(url.*.slashes), {
     result = (result + `//`);
   });
 
-  match(
-    &url.*.auth,
-    .Some(a) => {
-      result.push_str(a.*.as_str());
-      result = (result + `@`);
-    },
-    .None => ()
+  unsafe(
+    match(
+      &url.*.auth,
+      .Some(a) => {
+        result.push_str(a.*.as_str());
+        result = (result + `@`);
+      },
+      .None => ()
+    )
   );
 
-  match(
-    &url.*.hostname,
-    .Some(h) => {
-      // IPv6 address: wrap in brackets
-      if(h.contains(`:`), {
-        result = (result + `[`);
+  unsafe(
+    match(
+      &url.*.hostname,
+      .Some(h) => {
+        // IPv6 address: wrap in brackets
+        if(h.contains(`:`), {
+          result = (result + `[`);
+          result.push_str(h.*.as_str());
+          result = (result + `]`);
+        }, {
+          result.push_str(h.*.as_str());
+        });
+      },
+      .None => ()
+    )
+  );
+
+  unsafe(
+    match(
+      &url.*.port,
+      .Some(p) => {
+        result = (result + `:`);
+        result.push_str(p.*.as_str());
+      },
+      .None => ()
+    )
+  );
+
+  unsafe(
+    match(
+      &url.*.pathname,
+      .Some(p) => {
+        result.push_str(p.*.as_str());
+      },
+      .None => ()
+    )
+  );
+
+  unsafe(
+    match(
+      &url.*.search,
+      .Some(s) => {
+        result.push_str(s.*.as_str());
+      },
+      .None => ()
+    )
+  );
+
+  unsafe(
+    match(
+      &url.*.hash,
+      .Some(h) => {
         result.push_str(h.*.as_str());
-        result = (result + `]`);
-      }, {
-        result.push_str(h.*.as_str());
-      });
-    },
-    .None => ()
-  );
-
-  match(
-    &url.*.port,
-    .Some(p) => {
-      result = (result + `:`);
-      result.push_str(p.*.as_str());
-    },
-    .None => ()
-  );
-
-  match(
-    &url.*.pathname,
-    .Some(p) => {
-      result.push_str(p.*.as_str());
-    },
-    .None => ()
-  );
-
-  match(
-    &url.*.search,
-    .Some(s) => {
-      result.push_str(s.*.as_str());
-    },
-    .None => ()
-  );
-
-  match(
-    &url.*.hash,
-    .Some(h) => {
-      result.push_str(h.*.as_str());
-    },
-    .None => ()
+      },
+      .None => ()
+    )
   );
 
   result

@@ -62,8 +62,8 @@ _process_inlines :: (fn(tokens : &mut ArrayList(Token), quotes : &ArrayList(Stri
   (tokens_len : i32) = i32(tokens.len());
 
   while(i < tokens_len, {
-    (token : *Token) = addr_of(tokens(usize(i)));
-    (this_level : i32) = token.*.level;
+    (token : *Token) = unsafe(addr_of(tokens(usize(i))));
+    (this_level : i32) = unsafe(token.*.level);
 
     // Trim stack to current nesting level
     (mut(j) : i32) = (i32(stack.len()) - i32(1));
@@ -75,10 +75,10 @@ _process_inlines :: (fn(tokens : &mut ArrayList(Token), quotes : &ArrayList(Stri
       _ := stack.pop();
     });
 
-    if(token.*.type_name != .TT_TEXT, {
+    if(unsafe(token.*.type_name) != .TT_TEXT, {
       i = (i + i32(1));
     }, {
-      (mut(text) : String) = byte_substring(token.*.content, i32(0), i32(token.*.content.len()));
+      (mut(text) : String) = byte_substring(unsafe(token.*.content), i32(0), i32(unsafe(token.*.content.len())));
       (mut(pos) : usize) = usize(0);
       // BYTE length: the scan walks byte positions (ASCII quote chars).
       (mut(max) : usize) = text.len();
@@ -116,12 +116,12 @@ _process_inlines :: (fn(tokens : &mut ArrayList(Token), quotes : &ArrayList(Stri
             (mut(pj) : i32) = (i - i32(1));
             (mut(found_prev) : bool) = false;
             while((pj >= i32(0)) && !found_prev, {
-              (prev_tok : *Token) = addr_of(tokens(usize(pj)));
-              if((prev_tok.*.type_name == .TT_SOFTBREAK) || (prev_tok.*.type_name == .TT_HARDBREAK), {
+              (prev_tok : *Token) = unsafe(addr_of(tokens(usize(pj))));
+              if((unsafe(prev_tok.*.type_name) == .TT_SOFTBREAK) || (unsafe(prev_tok.*.type_name) == .TT_HARDBREAK), {
                 found_prev = true;
               }, {
-                if(prev_tok.*.content.len() > usize(0), {
-                  last_char = i32(prev_tok.*.content.as_bytes()(prev_tok.*.content.len() - usize(1)));
+                if(unsafe(prev_tok.*.content.len()) > usize(0), {
+                  last_char = i32(unsafe(prev_tok.*.content.as_bytes()(prev_tok.*.content.len() - usize(1))));
                   found_prev = true;
                 }, {
                   pj = (pj - i32(1));
@@ -139,12 +139,12 @@ _process_inlines :: (fn(tokens : &mut ArrayList(Token), quotes : &ArrayList(Stri
             (mut(nj) : i32) = (i + i32(1));
             (mut(found_next) : bool) = false;
             while((nj < tokens_len) && !found_next, {
-              (next_tok : *Token) = addr_of(tokens(usize(nj)));
-              if((next_tok.*.type_name == .TT_SOFTBREAK) || (next_tok.*.type_name == .TT_HARDBREAK), {
+              (next_tok : *Token) = unsafe(addr_of(tokens(usize(nj))));
+              if((unsafe(next_tok.*.type_name) == .TT_SOFTBREAK) || (unsafe(next_tok.*.type_name) == .TT_HARDBREAK), {
                 found_next = true;
               }, {
-                if(next_tok.*.content.len() > usize(0), {
-                  next_char = i32(next_tok.*.content.as_bytes()(usize(0)));
+                if(unsafe(next_tok.*.content.len()) > usize(0), {
+                  next_char = i32(unsafe(next_tok.*.content.as_bytes()(usize(0))));
                   found_next = true;
                 }, {
                   nj = (nj + i32(1));
@@ -196,8 +196,8 @@ _process_inlines :: (fn(tokens : &mut ArrayList(Token), quotes : &ArrayList(Stri
             if(is_single, {
               text = _replace_at(text, quote_pos, &APOSTROPHE);
               (owned_text : String) = text.clone();
-              token.*.content = str_view(&owned_text);
-              token.*.content_owned = .Some(owned_text);
+              unsafe(token.*.content = str_view(&owned_text));
+              unsafe(token.*.content_owned = .Some(owned_text));
             });
           }, {
             if(can_close, {
@@ -222,15 +222,15 @@ _process_inlines :: (fn(tokens : &mut ArrayList(Token), quotes : &ArrayList(Stri
                     // Replace closing quote first (before opening, in case same token)
                     text = _replace_at(text, quote_pos, &close_quote);
                     (owned_text : String) = text.clone();
-                    token.*.content = str_view(&owned_text);
-                    token.*.content_owned = .Some(owned_text);
+                    unsafe(token.*.content = str_view(&owned_text));
+                    unsafe(token.*.content_owned = .Some(owned_text));
 
                     // Replace opening quote
-                    (open_tok : *Token) = addr_of(tokens(usize(item.token_idx)));
-                    (open_content : String) = byte_substring(open_tok.*.content, i32(0), i32(open_tok.*.content.len()));
+                    (open_tok : *Token) = unsafe(addr_of(tokens(usize(item.token_idx))));
+                    (open_content : String) = byte_substring(unsafe(open_tok.*.content), i32(0), i32(unsafe(open_tok.*.content.len())));
                     (replaced_open : String) = _replace_at(open_content, item.pos, &open_quote);
-                    open_tok.*.content = str_view(&replaced_open);
-                    open_tok.*.content_owned = .Some(replaced_open);
+                    unsafe(open_tok.*.content = str_view(&replaced_open));
+                    unsafe(open_tok.*.content_owned = .Some(replaced_open));
 
                     // Adjust position if same token
                     pos = (pos + (close_quote.len() - usize(1)));
@@ -259,8 +259,8 @@ _process_inlines :: (fn(tokens : &mut ArrayList(Token), quotes : &ArrayList(Stri
                   if(is_single, {
                     text = _replace_at(text, quote_pos, &APOSTROPHE);
                     (owned_text : String) = text.clone();
-                    token.*.content = str_view(&owned_text);
-                    token.*.content_owned = .Some(owned_text);
+                    unsafe(token.*.content = str_view(&owned_text));
+                    unsafe(token.*.content_owned = .Some(owned_text));
                   });
                 });
               });
@@ -271,8 +271,8 @@ _process_inlines :: (fn(tokens : &mut ArrayList(Token), quotes : &ArrayList(Stri
                 if(is_single, {
                   text = _replace_at(text, quote_pos, &APOSTROPHE);
                   (owned_text : String) = text.clone();
-                  token.*.content = str_view(&owned_text);
-                  token.*.content_owned = .Some(owned_text);
+                  unsafe(token.*.content = str_view(&owned_text));
+                  unsafe(token.*.content_owned = .Some(owned_text));
                 });
               });
             });
@@ -287,22 +287,22 @@ _process_inlines :: (fn(tokens : &mut ArrayList(Token), quotes : &ArrayList(Stri
 
 // Main smartquotes rule
 smartquotes :: (fn(state : *StateCore, quotes : &ArrayList(String)) -> unit)({
-  (mut(blk_idx) : i32) = (i32(state.*.tokens.len()) - i32(1));
+  (mut(blk_idx) : i32) = (i32(unsafe(state.*.tokens.len())) - i32(1));
   while(blk_idx >= i32(0), {
-    (block_tok : *Token) = addr_of(state.*.tokens(usize(blk_idx)));
-    if(block_tok.*.type_name == .TT_INLINE, {
+    (block_tok : *Token) = unsafe(addr_of(state.*.tokens(usize(blk_idx))));
+    if(unsafe(block_tok.*.type_name) == .TT_INLINE, {
       // Quick test: does content contain any quotes?
       (mut(has_quotes) : bool) = false;
       (mut(qi) : usize) = usize(0);
-      while((qi < block_tok.*.content.len()) && !has_quotes, {
-        (qb : u8) = block_tok.*.content.as_bytes()(qi);
+      while((qi < unsafe(block_tok.*.content.len())) && !has_quotes, {
+        (qb : u8) = unsafe(block_tok.*.content.as_bytes()(qi));
         if((qb == u8(0x27)) || (qb == u8(0x22)), {
           has_quotes = true;
         });
         qi = (qi + usize(1));
       });
       if(has_quotes, {
-        children_place := &mut block_tok.*.children;
+        children_place := unsafe(&mut block_tok.*.children);
         match(
           children_place,
           .Some(children) => _process_inlines(children, quotes),

@@ -49,23 +49,23 @@ is_terminator_char :: (fn(ch : i32) -> bool)(
 );
 
 text :: (fn(state : *StateInline, silent : bool) -> bool)({
-  (mut(pos) : i32) = state.*.pos;
+  (mut(pos) : i32) = unsafe(state.*.pos);
 
-  while((pos < state.*.pos_max) && !is_terminator_char(i32(state.*.src_bytes.as_bytes()(usize(pos)))), {
+  while((pos < unsafe(state.*.pos_max)) && !is_terminator_char(i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos))))), {
     pos = (pos + i32(1));
   });
 
-  if(pos == state.*.pos, {
+  if(pos == unsafe(state.*.pos), {
     return(false);
   });
 
   if(!silent, {
-    if(state.*.pending_start < i32(0), {
-      state.*.pending_start = state.*.pos;
+    if(unsafe(state.*.pending_start) < i32(0), {
+      unsafe(state.*.pending_start = state.*.pos);
     });
   });
 
-  state.*.pos = pos;
+  unsafe(state.*.pos = pos);
   true
 });
 

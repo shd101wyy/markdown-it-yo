@@ -145,7 +145,7 @@ normalize_link :: (fn(url : String) -> String)({
     .None => ()
   );
 
-  (formatted : String) = format(addr_of(parsed));
+  (formatted : String) = unsafe(format(addr_of(parsed)));
   encode(formatted, ENCODE_DEFAULT_CHARS, true)
 });
 
@@ -176,7 +176,7 @@ normalize_link_text :: (fn(url : String) -> String)({
     .None => ()
   );
 
-  (formatted : String) = format(addr_of(parsed));
+  (formatted : String) = unsafe(format(addr_of(parsed)));
   // add '%' to exclude list because of https://github.com/markdown-it/markdown-it/issues/720
   (exclude : String) = (`${DECODE_DEFAULT_CHARS}` + `%`);
   decode(formatted, str_view(&exclude))

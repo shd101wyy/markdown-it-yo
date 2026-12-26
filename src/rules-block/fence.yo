@@ -11,11 +11,11 @@ pragma(Pragma.AllowUnsafe);
 
 // Fenced code block rule
 fence :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : bool) -> bool)({
-  (mut(pos) : i32) = (state.*.b_marks(usize(start_line)) + state.*.t_shift(usize(start_line)));
-  (mut(max) : i32) = state.*.e_marks(usize(start_line));
+  (mut(pos) : i32) = (unsafe(state.*.b_marks(usize(start_line))) + unsafe(state.*.t_shift(usize(start_line))));
+  (mut(max) : i32) = unsafe(state.*.e_marks(usize(start_line)));
 
   // if it's indented more than 3 spaces, it should be a code block
-  if((state.*.s_count(usize(start_line)) - state.*.blk_indent) >= i32(4), {
+  if((unsafe(state.*.s_count(usize(start_line))) - unsafe(state.*.blk_indent)) >= i32(4), {
     return(false);
   });
 
@@ -23,7 +23,7 @@ fence :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : boo
     return(false);
   });
 
-  (marker : i32) = i32(state.*.src_bytes.as_bytes()(usize(pos)));
+  (marker : i32) = i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos))));
 
   if((marker != i32(0x7E)) && (marker != i32(0x60)), {
     return(false);
@@ -31,7 +31,7 @@ fence :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : boo
 
   // scan marker length
   (mut(mem) : i32) = pos;
-  pos = state.*.skip_chars(pos, marker);
+  pos = unsafe(state.*.skip_chars(pos, marker));
 
   (len : i32) = (pos - mem);
 
@@ -40,8 +40,8 @@ fence :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : boo
   });
 
   // Extract markup and params from source bytes
-  (markup : &(str, static)) = byte_str_slice(state.*.src_bytes, mem, pos);
-  (params : &(str, static)) = byte_str_slice(state.*.src_bytes, pos, max);
+  (markup : &(str, static)) = byte_str_slice(unsafe(state.*.src_bytes), mem, pos);
+  (params : &(str, static)) = byte_str_slice(unsafe(state.*.src_bytes), pos, max);
 
   // if backtick fence, check that params don't contain backticks
   if(marker == i32(0x60), {
@@ -74,28 +74,28 @@ fence :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : boo
       // unclosed block should be autoclosed by end of document
       searching = false;
     }, {
-      pos = (state.*.b_marks(usize(next_line)) + state.*.t_shift(usize(next_line)));
+      pos = (unsafe(state.*.b_marks(usize(next_line))) + unsafe(state.*.t_shift(usize(next_line))));
       mem = pos;
-      max = state.*.e_marks(usize(next_line));
+      max = unsafe(state.*.e_marks(usize(next_line)));
 
-      if((pos < max) && ((state.*.s_count(usize(next_line)) - state.*.blk_indent) < i32(0)), {
+      if((pos < max) && ((unsafe(state.*.s_count(usize(next_line))) - unsafe(state.*.blk_indent)) < i32(0)), {
         // non-empty line with negative indent should stop the list
         searching = false;
       }, {
-        if(i32(state.*.src_bytes.as_bytes()(usize(pos))) != marker, {
+        if(i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos)))) != marker, {
           // not our marker, continue searching
           ();
         }, {
-          if((state.*.s_count(usize(next_line)) - state.*.blk_indent) >= i32(4), {
+          if((unsafe(state.*.s_count(usize(next_line))) - unsafe(state.*.blk_indent)) >= i32(4), {
             // closing fence should be indented less than 4 spaces
             ();
           }, {
-            pos = state.*.skip_chars(pos, marker);
+            pos = unsafe(state.*.skip_chars(pos, marker));
 
             // closing code fence must be at least as long as the opening one
             if((pos - mem) >= len, {
               // make sure tail has spaces only
-              pos = state.*.skip_spaces(pos);
+              pos = unsafe(state.*.skip_spaces(pos));
 
               if(pos >= max, {
                 have_end_marker = true;
@@ -109,19 +109,19 @@ fence :: (fn(state : *StateBlock, start_line : i32, end_line : i32, silent : boo
   });
 
   // If a fence has heading spaces, they should be removed from its inner block
-  (fence_indent : i32) = state.*.s_count(usize(start_line));
+  (fence_indent : i32) = unsafe(state.*.s_count(usize(start_line)));
 
-  state.*.line = (next_line + cond(have_end_marker => i32(1), true => i32(0)));
+  unsafe(state.*.line = (next_line + cond(have_end_marker => i32(1), true => i32(0))));
 
   (mut(token) : Token) = Token.new(.TT_FENCE, "code", i32(0));
   token.info = params;
-  (lines : String) = state.*.get_lines(start_line + i32(1), next_line, fence_indent, true);
+  (lines : String) = unsafe(state.*.get_lines(start_line + i32(1), next_line, fence_indent, true));
   token.content = str_view(&lines);
   token.content_owned = .Some(lines);
   token.markup = markup;
   token.block = true;
-  token.map = .Some(MapRange(begin : start_line, end : state.*.line));
-  block_push_token(state, token);
+  token.map = .Some(MapRange(begin : start_line, end : unsafe(state.*.line)));
+  unsafe(block_push_token(state, token));
 
   true
 });

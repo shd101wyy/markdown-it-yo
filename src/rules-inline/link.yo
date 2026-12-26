@@ -16,16 +16,16 @@ pragma(Pragma.AllowUnsafe);
 { Reference, Env } :: import("../env.yo");
 
 link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
-  (mut(pos) : i32) = state.*.pos;
-  (max : i32) = state.*.pos_max;
+  (mut(pos) : i32) = unsafe(state.*.pos);
+  (max : i32) = unsafe(state.*.pos_max);
 
   // Must start with '['
-  if(i32(state.*.src_bytes.as_bytes()(usize(pos))) != i32(0x5B), {
+  if(i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos)))) != i32(0x5B), {
     return(false);
   });
 
   (label_start : i32) = (pos + i32(1));
-  (label_end : i32) = parse_link_label(state.*.src_bytes, pos, max, true);
+  (label_end : i32) = parse_link_label(unsafe(state.*.src_bytes), pos, max, true);
 
   // Parser failed to find ']', not a valid link
   if(label_end < i32(0), {
@@ -39,11 +39,11 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
   (mut(parse_reference) : bool) = true;
 
   // Try inline link: [text](url "title")
-  if((pos < max) && (i32(state.*.src_bytes.as_bytes()(usize(pos))) == i32(0x28)), {
+  if((pos < max) && (i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos)))) == i32(0x28)), {
     parse_reference = false;
     // Skip spaces after '('
     pos = (pos + i32(1));
-    while((pos < max) && (is_space(i32(state.*.src_bytes.as_bytes()(usize(pos)))) || (i32(state.*.src_bytes.as_bytes()(usize(pos))) == i32(0x0A))), {
+    while((pos < max) && (is_space(i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos))))) || (i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos)))) == i32(0x0A))), {
       pos = (pos + i32(1));
     });
     if(pos >= max, {
@@ -52,7 +52,7 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
 
     // Parse link destination
     (mut(start) : i32) = pos;
-    (dest_result : LinkDestResult) = parse_link_destination(state.*.src, pos, max);
+    (dest_result : LinkDestResult) = parse_link_destination(unsafe(state.*.src), pos, max);
     if(dest_result.ok, {
       (normalized : String) = normalize_link(dest_result.str.clone());
       if(validate_link(&normalized), {
@@ -62,24 +62,24 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
 
       // Skip spaces after destination
       start = pos;
-      while((pos < max) && (is_space(i32(state.*.src_bytes.as_bytes()(usize(pos)))) || (i32(state.*.src_bytes.as_bytes()(usize(pos))) == i32(0x0A))), {
+      while((pos < max) && (is_space(i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos))))) || (i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos)))) == i32(0x0A))), {
         pos = (pos + i32(1));
       });
 
       // Parse link title
-      (title_result : LinkTitleResult) = parse_link_title(state.*.src, pos, max, .None);
+      (title_result : LinkTitleResult) = parse_link_title(unsafe(state.*.src), pos, max, .None);
       if((pos < max) && (start != pos) && title_result.ok, {
         title = title_result.str.clone();
         pos = title_result.pos;
 
         // Skip spaces after title
-        while((pos < max) && (is_space(i32(state.*.src_bytes.as_bytes()(usize(pos)))) || (i32(state.*.src_bytes.as_bytes()(usize(pos))) == i32(0x0A))), {
+        while((pos < max) && (is_space(i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos))))) || (i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos)))) == i32(0x0A))), {
           pos = (pos + i32(1));
         });
       });
     });
 
-    if((pos >= max) || (i32(state.*.src_bytes.as_bytes()(usize(pos))) != i32(0x29)), {
+    if((pos >= max) || (i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos)))) != i32(0x29)), {
       // Failed to parse inline link, fallback to reference
       parse_reference = true;
     }, {
@@ -91,12 +91,12 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
   if(parse_reference, {
     (mut(ref_label) : String) = String.new();
 
-    if((pos < max) && (i32(state.*.src_bytes.as_bytes()(usize(pos))) == i32(0x5B)), {
+    if((pos < max) && (i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos)))) == i32(0x5B)), {
       // [link][ref] — full form or [link][] — collapsed form
       (ref_start : i32) = (pos + i32(1));
-      (ref_end : i32) = parse_link_label(state.*.src_bytes, pos, max, false);
+      (ref_end : i32) = parse_link_label(unsafe(state.*.src_bytes), pos, max, false);
       if(ref_end >= i32(0), {
-        ref_label = byte_substring(state.*.src_bytes, ref_start, ref_end);
+        ref_label = byte_substring(unsafe(state.*.src_bytes), ref_start, ref_end);
         pos = (ref_end + i32(1));
       }, {
         pos = (label_end + i32(1));
@@ -108,7 +108,7 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
 
     // If no explicit ref label (collapsed/shortcut), use the first label text
     if(ref_label.len() == usize(0), {
-      ref_label = byte_substring(state.*.src_bytes, label_start, label_end);
+      ref_label = byte_substring(unsafe(state.*.src_bytes), label_start, label_end);
     });
 
     (label : String) = normalize_reference(ref_label);
@@ -116,8 +116,8 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
       return(false);
     });
 
-    (env : *Env) = state.*.env;
-    (ref_opt : Option(Reference)) = env.*.references.get(&label).cloned();
+    (env : *Env) = unsafe(state.*.env);
+    (ref_opt : Option(Reference)) = unsafe(env.*.references.get(&label).cloned());
     match(
       ref_opt,
       .Some(Reference(href : r_href, title : r_title)) => {
@@ -132,12 +132,12 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
 
   // Emit tokens
   if(!silent, {
-    flush_pending(state);
-    state.*.pos = label_start;
-    state.*.pos_max = label_end;
+    unsafe(flush_pending(state));
+    unsafe(state.*.pos = label_start);
+    unsafe(state.*.pos_max = label_end);
 
     // link_open
-    (mut(token_o) : Token) = state_push(state, .TT_LINK_OPEN, "a", i32(1));
+    (mut(token_o) : Token) = unsafe(state_push(state, .TT_LINK_OPEN, "a", i32(1)));
     (mut(attrs) : ArrayList(StringPair)) = ArrayList(StringPair).new();
     _ := attrs.push(StringPair(name : `href`, value : href));
     if(title.len() > usize(0), {
@@ -145,21 +145,21 @@ link_rule :: (fn(state : *StateInline, silent : bool) -> bool)({
     });
     token_o.attrs = .Some(attrs);
     token_o.markup = "[";
-    state.*.tokens(usize(i32(state.*.tokens.len()) - i32(1))) = token_o;
+    unsafe(state.*.tokens(usize(i32(state.*.tokens.len()) - i32(1))) = token_o);
 
-    state.*.link_level = (state.*.link_level + i32(1));
+    unsafe(state.*.link_level = (state.*.link_level + i32(1)));
 
     // Recursively tokenize the link label content (processes escapes, emphasis, etc.)
-    state.*.tokenize_fn(state);
+    unsafe(state.*.tokenize_fn(state));
 
-    state.*.link_level = (state.*.link_level - i32(1));
+    unsafe(state.*.link_level = (state.*.link_level - i32(1)));
 
     // link_close
-    _ := state_push(state, .TT_LINK_CLOSE, "a", i32(-1));
+    _ := unsafe(state_push(state, .TT_LINK_CLOSE, "a", i32(-1)));
   });
 
-  state.*.pos = pos;
-  state.*.pos_max = max;
+  unsafe(state.*.pos = pos);
+  unsafe(state.*.pos_max = max);
   true
 });
 

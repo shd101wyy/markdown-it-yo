@@ -59,14 +59,14 @@ block_push_token :: (fn(state : *StateBlock, tok : Token) -> unit)({
   token.block = true;
 
   if(token.nesting < i32(0), {
-    state.*.level = (state.*.level - i32(1));
+    unsafe(state.*.level = (state.*.level - i32(1)));
   });
-  token.level = state.*.level;
+  token.level = unsafe(state.*.level);
   if(token.nesting > i32(0), {
-    state.*.level = (state.*.level + i32(1));
+    unsafe(state.*.level = (state.*.level + i32(1)));
   });
 
-  _ := state.*.tokens.push(token);
+  _ := unsafe(state.*.tokens.push(token));
 });
 
 // Create a new StateBlock and precompute line markers
@@ -333,7 +333,7 @@ impl(
 
       // Copy the line bytes directly via pointer
       if(last > first, {
-        out.extend_from_ptr(self.src_bytes.ptr().add(usize(first)), usize(last - first));
+        unsafe(out.extend_from_ptr(self.src_bytes.ptr().add(usize(first)), usize(last - first)));
       });
 
       line = (line + i32(1));

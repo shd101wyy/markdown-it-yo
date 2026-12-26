@@ -12,15 +12,15 @@ pragma(Pragma.AllowUnsafe);
 { StateCore } :: import("./state-core.yo");
 
 text_join :: (fn(state : *StateCore) -> unit)({
-  block_tokens := &mut state.*.tokens;
+  block_tokens := unsafe(&mut state.*.tokens);
   (l : i32) = i32(block_tokens.len());
 
   (mut(j) : i32) = i32(0);
   while(j < l, {
-    (block_tok : *Token) = addr_of(block_tokens(usize(j)));
+    (block_tok : *Token) = unsafe(addr_of(block_tokens(usize(j))));
 
-    if(block_tok.*.type_name == .TT_INLINE, {
-      tokens_place := &mut block_tok.*.children;
+    if(unsafe(block_tok.*.type_name) == .TT_INLINE, {
+      tokens_place := unsafe(&mut block_tok.*.children);
       match(
         tokens_place,
         .Some(mut(tokens)) => {
@@ -29,9 +29,9 @@ text_join :: (fn(state : *StateCore) -> unit)({
           // First pass: rename text_special → text
           (mut(curr) : i32) = i32(0);
           while(curr < max, {
-            (tok : *Token) = addr_of(tokens(usize(curr)));
-            if(tok.*.type_name == .TT_TEXT_SPECIAL, {
-              tok.*.type_name = .TT_TEXT;
+            (tok : *Token) = unsafe(addr_of(tokens(usize(curr))));
+            if(unsafe(tok.*.type_name) == .TT_TEXT_SPECIAL, {
+              unsafe(tok.*.type_name = .TT_TEXT);
             });
             curr = (curr + i32(1));
           });
@@ -40,15 +40,15 @@ text_join :: (fn(state : *StateCore) -> unit)({
           curr = i32(0);
           (mut(last) : i32) = i32(0);
           while(curr < max, {
-            (tok : *Token) = addr_of(tokens(usize(curr)));
-            if((tok.*.type_name == .TT_TEXT) && ((curr + i32(1)) < max)
+            (tok : *Token) = unsafe(addr_of(tokens(usize(curr))));
+            if((unsafe(tok.*.type_name) == .TT_TEXT) && ((curr + i32(1)) < max)
             && (tokens(usize(curr + i32(1))).type_name == .TT_TEXT), {
               // Collapse two adjacent text nodes
-              (next_tok : *Token) = addr_of(tokens(usize(curr + i32(1))));
-              (mut(merged) : String) = byte_substring(tok.*.content, i32(0), i32(tok.*.content.len()));
-              merged.push_str(next_tok.*.content);
-              next_tok.*.content = str_view(&merged);
-              next_tok.*.content_owned = .Some(merged);
+              (next_tok : *Token) = unsafe(addr_of(tokens(usize(curr + i32(1)))));
+              (mut(merged) : String) = byte_substring(unsafe(tok.*.content), i32(0), i32(unsafe(tok.*.content.len())));
+              merged.push_str(unsafe(next_tok.*.content));
+              unsafe(next_tok.*.content = str_view(&merged));
+              unsafe(next_tok.*.content_owned = .Some(merged));
             }, {
               if(curr != last, {
                 tokens.swap(usize(last), usize(curr));

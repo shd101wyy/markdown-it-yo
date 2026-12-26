@@ -37,17 +37,14 @@ impl(
 
 // Byte-based substring: extract bytes by byte positions and create String.
 // Used because scan positions are byte-based but String.substring uses char positions.
-_byte_substr :: (fn(s : *String, start : usize, end : usize) -> String)(
-  match(
-    s.*.to_bytes().slice(start, end),
-    .Ok(sub) => String.from_bytes(sub),
-    .Err(_e) => String.new()
-  )
-);
+_byte_substr :: (fn(s : *String, start : usize, end : usize) -> String)({
+  all := unsafe(s.*.to_bytes());
+  if((start <= end) && (end <= all.len()), String.from_bytes(all(start .. end).to_owned()), String.new())
+});
 
 // String helper: indexOf for String, returns -1 if not found
 _index_of :: (fn(s : *String, ch : u8) -> i32)({
-  (bytes : ArrayList(u8)) = s.*.to_bytes();
+  (bytes : ArrayList(u8)) = unsafe(s.*.to_bytes());
   (mut(i) : usize) = usize(0);
   while(i < bytes.len(), {
     if(bytes(i) == ch, {
@@ -60,7 +57,7 @@ _index_of :: (fn(s : *String, ch : u8) -> i32)({
 
 // lastIndexOf in string, returns -1 if not found
 _last_index_of :: (fn(s : *String, ch : u8) -> i32)({
-  (bytes : ArrayList(u8)) = s.*.to_bytes();
+  (bytes : ArrayList(u8)) = unsafe(s.*.to_bytes());
   (mut(i) : i32) = (i32(bytes.len()) - i32(1));
   while(i >= i32(0), {
     if(bytes(usize(i)) == ch, {
@@ -73,7 +70,7 @@ _last_index_of :: (fn(s : *String, ch : u8) -> i32)({
 
 // lastIndexOf before a given limit position
 _last_index_of_before :: (fn(s : *String, ch : u8, before : i32) -> i32)({
-  (bytes : ArrayList(u8)) = s.*.to_bytes();
+  (bytes : ArrayList(u8)) = unsafe(s.*.to_bytes());
   (mut(i) : i32) = (before - i32(1));
   while(i >= i32(0), {
     if(bytes(usize(i)) == ch, {
@@ -103,13 +100,13 @@ _find_earliest :: (fn(bytes : *ArrayList(u8), set : &(str, static), start : usiz
   while(j < set.len(), {
     (ch : u8) = set.as_bytes()(j);
     (mut(i) : usize) = start;
-    while(i < bytes.*.len(), {
-      if(bytes.*(i) == ch, {
+    while(i < unsafe(bytes.*.len()), {
+      if(unsafe(bytes.*(i)) == ch, {
         (pos : i32) = i32(i);
         if((result == i32(-1)) || (pos < result), {
           result = pos;
         });
-        i = bytes.*.len();
+        i = unsafe(bytes.*.len());
       }, {
         i = (i + usize(1));
       });
@@ -127,7 +124,7 @@ HOST_ENDING_CHARS :: "/?#";
 
 // Check if a protocol is hostless (javascript:)
 _is_hostless :: (fn(proto : *String) -> bool)({
-  (lower : String) = proto.*.to_lowercase();
+  (lower : String) = unsafe(proto.*.to_lowercase());
   if(lower.starts_with(`javascript`), {
     return(true);
   });
@@ -139,7 +136,7 @@ _is_hostless :: (fn(proto : *String) -> bool)({
 
 // Check if a protocol is slashed (http:, https:, ftp:, gopher:, file:)
 _is_slashed_protocol :: (fn(proto : *String) -> bool)({
-  (lower : String) = proto.*.to_lowercase();
+  (lower : String) = unsafe(proto.*.to_lowercase());
   if(lower.starts_with(`http:`), {
     return(true);
   });
@@ -175,7 +172,7 @@ _is_slashed_protocol :: (fn(proto : *String) -> bool)({
 
 // Check if hostname part matches [+a-z0-9A-Z_-]{0,63}
 _valid_hostname_part :: (fn(part : *String) -> bool)({
-  (bytes : ArrayList(u8)) = part.*.to_bytes();
+  (bytes : ArrayList(u8)) = unsafe(part.*.to_bytes());
   if(bytes.len() > usize(63), {
     return(false);
   });
@@ -202,7 +199,7 @@ _valid_hostname_part :: (fn(part : *String) -> bool)({
 // Extract hostname part match: returns (matched, remainder) where matched
 // is the leading [+a-z0-9A-Z_-]{0,63} portion
 _hostname_part_start :: (fn(part : *String) -> Option(String))({
-  (bytes : ArrayList(u8)) = part.*.to_bytes();
+  (bytes : ArrayList(u8)) = unsafe(part.*.to_bytes());
   (mut(i) : usize) = usize(0);
   (limit : usize) = cond(
     (bytes.len() < usize(63)) => bytes.len(),
@@ -221,7 +218,7 @@ _hostname_part_start :: (fn(part : *String) -> Option(String))({
     );
     if(!valid, {
       if(i > usize(0), {
-        return(.Some(_byte_substr(part, usize(0), i)));
+        return(.Some(unsafe(_byte_substr(part, usize(0), i))));
       }, {
         return(.None);
       });
@@ -229,7 +226,7 @@ _hostname_part_start :: (fn(part : *String) -> Option(String))({
     i = (i + usize(1));
   });
   cond(
-    (i > usize(0)) => .Some(_byte_substr(part, usize(0), i)),
+    (i > usize(0)) => .Some(unsafe(_byte_substr(part, usize(0), i))),
     true => .None
   )
 });
@@ -237,17 +234,17 @@ _hostname_part_start :: (fn(part : *String) -> Option(String))({
 // Split a string by '.' into parts
 _split_dot :: (fn(s : *String) -> ArrayList(String))({
   (mut(parts) : ArrayList(String)) = ArrayList(String).new();
-  (bytes : ArrayList(u8)) = s.*.to_bytes();
+  (bytes : ArrayList(u8)) = unsafe(s.*.to_bytes());
   (mut(start) : usize) = usize(0);
   (mut(i) : usize) = usize(0);
   while(i < bytes.len(), {
     if(bytes(i) == u8(0x2E), {
-      parts.push(_byte_substr(s, start, i));
+      parts.push(unsafe(_byte_substr(s, start, i)));
       start = (i + usize(1));
     });
     i = (i + usize(1));
   });
-  parts.push(_byte_substr(s, start, bytes.len()));
+  parts.push(unsafe(_byte_substr(s, start, bytes.len())));
   parts
 });
 
@@ -255,11 +252,11 @@ _split_dot :: (fn(s : *String) -> ArrayList(String))({
 _join_dot :: (fn(parts : *ArrayList(String)) -> String)({
   (mut(result) : String) = String.new();
   (mut(i) : usize) = usize(0);
-  while(i < parts.*.len(), {
+  while(i < unsafe(parts.*.len()), {
     if(i > usize(0), {
       result = (result + `.`);
     });
-    result.push_str(parts.*(i).as_str());
+    result.push_str(unsafe(parts.*(i).as_str()));
     i = (i + usize(1));
   });
   result
@@ -288,24 +285,24 @@ _parse_host :: (fn(url : *Url, host : String) -> unit)({
   });
 
   if(port_start >= i32(0), {
-    (port_str : String) = _byte_substr(addr_of(host), usize(port_start + i32(1)), bytes.len());
+    (port_str : String) = unsafe(_byte_substr(addr_of(host), usize(port_start + i32(1)), bytes.len()));
     if(port_str.len() > usize(0), {
-      url.*.port = .Some(port_str);
+      unsafe(url.*.port = .Some(port_str));
     });
-    (h : String) = _byte_substr(addr_of(host), usize(0), usize(port_start));
+    (h : String) = unsafe(_byte_substr(addr_of(host), usize(0), usize(port_start)));
     if(h.len() > usize(0), {
-      url.*.hostname = .Some(h);
+      unsafe(url.*.hostname = .Some(h));
     });
   }, {
     if(host.len() > usize(0), {
-      url.*.hostname = .Some(host);
+      unsafe(url.*.hostname = .Some(host));
     });
   });
 });
 
 // Check if rest starts with // followed by non-@/ then @
 _has_auth_pattern :: (fn(rest : *String) -> bool)({
-  (bytes : ArrayList(u8)) = rest.*.to_bytes();
+  (bytes : ArrayList(u8)) = unsafe(rest.*.to_bytes());
   if(bytes.len() < usize(5), {
     return(false);
   });
@@ -345,19 +342,19 @@ parse :: (fn(url_str : String, slashes_denote_host : bool) -> Url)({
   (mut(rest) : String) = url_str.trim().to_owned();
 
   // Fast path for simple paths (no hash, no protocol)
-  if(!slashes_denote_host && (_index_of(addr_of(url_str), u8(0x23)) < i32(0)), {
+  if(!slashes_denote_host && (unsafe(_index_of(addr_of(url_str), u8(0x23))) < i32(0)), {
     // Try simple path: /path?query or //path?query
     (rest_bytes : ArrayList(u8)) = rest.to_bytes();
     if((rest_bytes.len() > usize(0)) && (rest_bytes(usize(0)) == u8(0x2F)), {
       // Starts with /
-      (qm : i32) = _index_of(addr_of(rest), u8(0x3F));
+      (qm : i32) = unsafe(_index_of(addr_of(rest), u8(0x3F)));
       if(qm >= i32(0), {
         // Has ?query but no space before it in path
-        (path_part : String) = _byte_substr(addr_of(rest), usize(0), usize(qm));
-        (has_space : bool) = (_index_of(addr_of(path_part), u8(0x20)) >= i32(0));
+        (path_part : String) = unsafe(_byte_substr(addr_of(rest), usize(0), usize(qm)));
+        (has_space : bool) = (unsafe(_index_of(addr_of(path_part), u8(0x20))) >= i32(0));
         if(!has_space, {
           u.pathname = .Some(path_part);
-          u.search = .Some(_byte_substr(addr_of(rest), usize(qm), rest_bytes.len()));
+          u.search = .Some(unsafe(_byte_substr(addr_of(rest), usize(qm), rest_bytes.len())));
           return(u);
         });
       }, {
@@ -394,12 +391,12 @@ parse :: (fn(url_str : String, slashes_denote_host : bool) -> Url)({
       cond(
         (b == u8(0x3A)) => {
           if(pi > usize(0), {
-            (p : String) = _byte_substr(addr_of(rest), usize(0), pi + usize(1));
+            (p : String) = unsafe(_byte_substr(addr_of(rest), usize(0), pi + usize(1)));
             (lp : String) = p.to_lowercase();
             proto = .Some(p);
             lower_proto = .Some(lp);
             u.protocol = proto.clone();
-            rest = _byte_substr(addr_of(rest), pi + usize(1), rest_bytes2.len());
+            rest = unsafe(_byte_substr(addr_of(rest), pi + usize(1), rest_bytes2.len()));
           });
           found_colon = true;
         },
@@ -437,44 +434,44 @@ parse :: (fn(url_str : String, slashes_denote_host : bool) -> Url)({
   // Figure out if it's got a host
   (has_proto : bool) = match(&proto, .Some(_p) => true, .None => false);
   (mut(slashes) : bool) = false;
-  if(slashes_denote_host || has_proto || _has_auth_pattern(addr_of(rest)), {
+  if(slashes_denote_host || has_proto || unsafe(_has_auth_pattern(addr_of(rest))), {
     (rest_bytes3 : ArrayList(u8)) = rest.to_bytes();
     (starts_slashes : bool) = ((rest_bytes3.len() >= usize(2)) && (rest_bytes3(usize(0)) == u8(0x2F)) && (rest_bytes3(usize(1)) == u8(0x2F)));
     if(starts_slashes, {
-      (is_hostless : bool) = match(&proto, .Some(p) => _is_hostless(addr_of(p.*)), .None => false);
+      (is_hostless : bool) = match(&proto, .Some(p) => unsafe(_is_hostless(addr_of(p.*))), .None => false);
       if(!is_hostless, {
-        rest = _byte_substr(addr_of(rest), usize(2), rest_bytes3.len());
+        rest = unsafe(_byte_substr(addr_of(rest), usize(2), rest_bytes3.len()));
         u.slashes = true;
         slashes = true;
       });
     });
   });
 
-  (is_hostless_proto : bool) = match(&proto, .Some(p) => _is_hostless(addr_of(p.*)), .None => false);
-  (is_slashed_proto : bool) = match(&proto, .Some(p) => _is_slashed_protocol(addr_of(p.*)), .None => false);
+  (is_hostless_proto : bool) = match(&proto, .Some(p) => unsafe(_is_hostless(addr_of(p.*))), .None => false);
+  (is_slashed_proto : bool) = match(&proto, .Some(p) => unsafe(_is_slashed_protocol(addr_of(p.*))), .None => false);
 
   if(!is_hostless_proto && (slashes || (has_proto && !is_slashed_proto)), {
     // There's a hostname
     (rest_bytes4 : ArrayList(u8)) = rest.to_bytes();
 
     // Find first host-ending character
-    (mut(host_end) : i32) = _find_earliest(addr_of(rest_bytes4), HOST_ENDING_CHARS, usize(0));
+    (mut(host_end) : i32) = unsafe(_find_earliest(addr_of(rest_bytes4), HOST_ENDING_CHARS, usize(0)));
 
     // Find @ sign for auth
     (at_sign : i32) = cond(
-      (host_end == i32(-1)) => _last_index_of(addr_of(rest), u8(0x40)),
-      true => _last_index_of_before(addr_of(rest), u8(0x40), host_end)
+      (host_end == i32(-1)) => unsafe(_last_index_of(addr_of(rest), u8(0x40))),
+      true => unsafe(_last_index_of_before(addr_of(rest), u8(0x40), host_end))
     );
 
     // Extract auth
     if(at_sign >= i32(0), {
-      u.auth = .Some(_byte_substr(addr_of(rest), usize(0), usize(at_sign)));
-      rest = _byte_substr(addr_of(rest), usize(at_sign + i32(1)), rest_bytes4.len());
+      u.auth = .Some(unsafe(_byte_substr(addr_of(rest), usize(0), usize(at_sign))));
+      rest = unsafe(_byte_substr(addr_of(rest), usize(at_sign + i32(1)), rest_bytes4.len()));
     });
 
     // Find first non-host char
     (rest_bytes5 : ArrayList(u8)) = rest.to_bytes();
-    host_end = _find_earliest(addr_of(rest_bytes5), NON_HOST_CHARS, usize(0));
+    host_end = unsafe(_find_earliest(addr_of(rest_bytes5), NON_HOST_CHARS, usize(0)));
 
     if(host_end == i32(-1), {
       host_end = i32(rest_bytes5.len());
@@ -485,11 +482,11 @@ parse :: (fn(url_str : String, slashes_denote_host : bool) -> Url)({
       host_end = (host_end - i32(1));
     });
 
-    (host : String) = _byte_substr(addr_of(rest), usize(0), usize(host_end));
-    rest = _byte_substr(addr_of(rest), usize(host_end), rest_bytes5.len());
+    (host : String) = unsafe(_byte_substr(addr_of(rest), usize(0), usize(host_end)));
+    rest = unsafe(_byte_substr(addr_of(rest), usize(host_end), rest_bytes5.len()));
 
     // Parse host for port
-    _parse_host(addr_of(u), host);
+    unsafe(_parse_host(addr_of(u), host));
 
     // Hostname defaults to empty string
     match(
@@ -511,13 +508,13 @@ parse :: (fn(url_str : String, slashes_denote_host : bool) -> Url)({
 
     // Validate hostname parts (non-IPv6)
     if(!is_ipv6, {
-      (parts : ArrayList(String)) = _split_dot(addr_of(hn));
+      (parts : ArrayList(String)) = unsafe(_split_dot(addr_of(hn)));
       (mut(pi2) : usize) = usize(0);
       (mut(done) : bool) = false;
       while((pi2 < parts.len()) && !done, {
         (part : String) = parts(pi2).clone();
         if(part.len() > usize(0), {
-          if(!_valid_hostname_part(addr_of(part)), {
+          if(!unsafe(_valid_hostname_part(addr_of(part))), {
             // Check if it's just non-ASCII chars causing issues
             (part_bytes : ArrayList(u8)) = part.to_bytes();
             (mut(new_part) : ArrayList(u8)) = ArrayList(u8).with_capacity(part_bytes.len());
@@ -532,7 +529,7 @@ parse :: (fn(url_str : String, slashes_denote_host : bool) -> Url)({
               pj = (pj + usize(1));
             });
             (ascii_part : String) = String.from_bytes(new_part);
-            if(!_valid_hostname_part(addr_of(ascii_part)), {
+            if(!unsafe(_valid_hostname_part(addr_of(ascii_part))), {
               // Invalid hostname part
               (mut(valid_parts) : ArrayList(String)) = ArrayList(String).new();
               (mut(vk) : usize) = usize(0);
@@ -549,11 +546,11 @@ parse :: (fn(url_str : String, slashes_denote_host : bool) -> Url)({
 
               // Try to extract valid prefix from this part
               match(
-                _hostname_part_start(addr_of(part)),
+                unsafe(_hostname_part_start(addr_of(part))),
                 .Some(bit) => {
                   (bit_len : usize) = bit.len();
                   valid_parts.push(bit);
-                  (remainder : String) = _byte_substr(addr_of(part), bit_len, part_bytes.len());
+                  (remainder : String) = unsafe(_byte_substr(addr_of(part), bit_len, part_bytes.len()));
                   if(remainder.len() > usize(0), {
                     // Prepend remainder to not_host
                     (mut(new_not_host) : ArrayList(String)) = ArrayList(String).new();
@@ -570,10 +567,10 @@ parse :: (fn(url_str : String, slashes_denote_host : bool) -> Url)({
               );
 
               if(not_host.len() > usize(0), {
-                (not_host_str : String) = _join_dot(addr_of(not_host));
+                (not_host_str : String) = unsafe(_join_dot(addr_of(not_host)));
                 rest = (not_host_str + rest);
               });
-              u.hostname = .Some(_join_dot(addr_of(valid_parts)));
+              u.hostname = .Some(unsafe(_join_dot(addr_of(valid_parts))));
               done = true;
             });
           });
@@ -598,7 +595,7 @@ parse :: (fn(url_str : String, slashes_denote_host : bool) -> Url)({
       match(
         u.hostname.clone(),
         .Some(mut(h3)) => {
-          u.hostname = .Some(_byte_substr(addr_of(h3), usize(1), h3.len() - usize(1)));
+          u.hostname = .Some(unsafe(_byte_substr(addr_of(h3), usize(1), h3.len() - usize(1))));
         },
         .None => ()
       );
@@ -607,21 +604,21 @@ parse :: (fn(url_str : String, slashes_denote_host : bool) -> Url)({
 
   // Chop off hash
   {
-    (hash_pos : i32) = _index_of(addr_of(rest), u8(0x23));
+    (hash_pos : i32) = unsafe(_index_of(addr_of(rest), u8(0x23)));
     if(hash_pos >= i32(0), {
       (rest_bytes6 : ArrayList(u8)) = rest.to_bytes();
-      u.hash = .Some(_byte_substr(addr_of(rest), usize(hash_pos), rest_bytes6.len()));
-      rest = _byte_substr(addr_of(rest), usize(0), usize(hash_pos));
+      u.hash = .Some(unsafe(_byte_substr(addr_of(rest), usize(hash_pos), rest_bytes6.len())));
+      rest = unsafe(_byte_substr(addr_of(rest), usize(0), usize(hash_pos)));
     });
   };
 
   // Chop off query string
   {
-    (qm_pos : i32) = _index_of(addr_of(rest), u8(0x3F));
+    (qm_pos : i32) = unsafe(_index_of(addr_of(rest), u8(0x3F)));
     if(qm_pos >= i32(0), {
       (rest_bytes7 : ArrayList(u8)) = rest.to_bytes();
-      u.search = .Some(_byte_substr(addr_of(rest), usize(qm_pos), rest_bytes7.len()));
-      rest = _byte_substr(addr_of(rest), usize(0), usize(qm_pos));
+      u.search = .Some(unsafe(_byte_substr(addr_of(rest), usize(qm_pos), rest_bytes7.len())));
+      rest = unsafe(_byte_substr(addr_of(rest), usize(0), usize(qm_pos)));
     });
   };
 

@@ -132,7 +132,7 @@ impl(
   // Push a new token to the stream. Flushes pending text first.
   push : (fn(self : &mut Self, type_name : TokenType, tag : &(str, static), nesting : i32) -> Token)({
     if(self.pending_start >= i32(0), {
-      _ := self.push_pending();
+      _ := unsafe(self.push_pending());
     });
 
     (mut(token) : Token) = Token(
