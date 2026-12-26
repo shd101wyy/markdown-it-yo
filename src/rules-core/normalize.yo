@@ -10,7 +10,7 @@ pragma(Pragma.AllowUnsafe);
 { StateCore } :: import("./state-core.yo");
 
 normalize :: (fn(state : *StateCore) -> unit)({
-  (src_bytes : ArrayList(u8)) = state.*.src.to_bytes();
+  (src_bytes : ArrayList(u8)) = unsafe(state.*.src.to_bytes());
   (len : usize) = src_bytes.len();
 
   if(len == usize(0), {
@@ -24,7 +24,7 @@ normalize :: (fn(state : *StateCore) -> unit)({
     src_bytes.ptr(),
     .Some(src_ptr) => {
       while((scan_i < len) && !needs_normalize, {
-        (b : u8) = (src_ptr.add(scan_i)).*;
+        (b : u8) = unsafe((src_ptr.add(scan_i)).*);
         if((b == u8(0x0D)) || (b == u8(0x00)), {
           needs_normalize = true;
         });
@@ -47,17 +47,17 @@ normalize :: (fn(state : *StateCore) -> unit)({
     src_bytes.ptr(),
     .Some(src_ptr) => {
       while(i < len, {
-        (b : u8) = (src_ptr.add(i)).*;
+        (b : u8) = unsafe((src_ptr.add(i)).*);
         cond(
           (b == u8(0x0D)) => {
             // Flush run before this \r
             if(i > run_start, {
-              out.extend_from_ptr(src_ptr.add(run_start), i - run_start);
+              unsafe(out.extend_from_ptr(src_ptr.add(run_start), i - run_start));
             });
             // Emit \n
             out.push(u8(0x0A));
             // Skip \n after \r if present (CRLF)
-            if(((i + usize(1)) < len) && ((src_ptr.add(i + usize(1))).* == u8(0x0A)), {
+            if(((i + usize(1)) < len) && (unsafe((src_ptr.add(i + usize(1))).*) == u8(0x0A)), {
               i = (i + usize(2));
             }, {
               i = (i + usize(1));
@@ -67,7 +67,7 @@ normalize :: (fn(state : *StateCore) -> unit)({
           (b == u8(0x00)) => {
             // Flush run before this \0
             if(i > run_start, {
-              out.extend_from_ptr(src_ptr.add(run_start), i - run_start);
+              unsafe(out.extend_from_ptr(src_ptr.add(run_start), i - run_start));
             });
             // Emit U+FFFD in UTF-8: 0xEF 0xBF 0xBD
             out.push(u8(0xEF));
@@ -83,13 +83,13 @@ normalize :: (fn(state : *StateCore) -> unit)({
       });
       // Flush remaining bytes
       if(len > run_start, {
-        out.extend_from_ptr(src_ptr.add(run_start), len - run_start);
+        unsafe(out.extend_from_ptr(src_ptr.add(run_start), len - run_start));
       });
     },
     .None => ()
   );
 
-  state.*.src = String.from_bytes(out);
+  unsafe(state.*.src = String.from_bytes(out));
 });
 
 export(normalize);

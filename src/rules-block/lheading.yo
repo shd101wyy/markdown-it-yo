@@ -24,12 +24,12 @@ lheading :: (
   ) -> bool
 )({
   // if it's indented more than 3 spaces, it should be a code block
-  if((state.*.s_count(usize(start_line)) - state.*.blk_indent) >= i32(4), {
+  if((unsafe(state.*.s_count(usize(start_line))) - unsafe(state.*.blk_indent)) >= i32(4), {
     return(false);
   });
 
-  (old_parent_type : i32) = state.*.parent_type;
-  state.*.parent_type = PARENT_PARAGRAPH;
+  (old_parent_type : i32) = unsafe(state.*.parent_type);
+  unsafe(state.*.parent_type = PARENT_PARAGRAPH);
 
   // jump line-by-line until empty one or EOF
   (mut(level) : i32) = i32(0);
@@ -37,24 +37,24 @@ lheading :: (
   (mut(next_line) : i32) = (start_line + i32(1));
 
   (mut(searching) : bool) = true;
-  while((next_line < end_line) && !state.*.is_empty(next_line) && searching, {
+  while((next_line < end_line) && !unsafe(state.*.is_empty(next_line)) && searching, {
     // this would be a code block normally, but after paragraph
     // it's considered a lazy continuation regardless of what's there
-    if((state.*.s_count(usize(next_line)) - state.*.blk_indent) > i32(3), {
+    if((unsafe(state.*.s_count(usize(next_line))) - unsafe(state.*.blk_indent)) > i32(3), {
       next_line = (next_line + i32(1));
     }, {
       // Check for underline in setext header
       (mut(found_underline) : bool) = false;
-      if(state.*.s_count(usize(next_line)) >= state.*.blk_indent, {
-        (mut(pos) : i32) = (state.*.b_marks(usize(next_line)) + state.*.t_shift(usize(next_line)));
-        (max : i32) = state.*.e_marks(usize(next_line));
+      if(unsafe(state.*.s_count(usize(next_line))) >= unsafe(state.*.blk_indent), {
+        (mut(pos) : i32) = (unsafe(state.*.b_marks(usize(next_line))) + unsafe(state.*.t_shift(usize(next_line))));
+        (max : i32) = unsafe(state.*.e_marks(usize(next_line)));
 
         if(pos < max, {
-          marker = i32(state.*.src_bytes.as_bytes()(usize(pos)));
+          marker = i32(unsafe(state.*.src_bytes.as_bytes()(usize(pos))));
 
           if((marker == i32(0x2D)) || (marker == i32(0x3D)), {
-            pos = state.*.skip_chars(pos, marker);
-            pos = state.*.skip_spaces(pos);
+            pos = unsafe(state.*.skip_chars(pos, marker));
+            pos = unsafe(state.*.skip_spaces(pos));
 
             if(pos >= max, {
               level = cond(
@@ -71,16 +71,16 @@ lheading :: (
         searching = false;
       }, {
         // quirk for blockquotes, this line should already be checked by that rule
-        if(state.*.s_count(usize(next_line)) < i32(0), {
+        if(unsafe(state.*.s_count(usize(next_line))) < i32(0), {
           next_line = (next_line + i32(1));
         }, {
           // Some tags can terminate paragraph without empty line.
           (mut(terminate) : bool) = false;
           (mut(ti) : usize) = usize(0);
-          (tlen : usize) = terminator_rules.*.len();
+          (tlen : usize) = unsafe(terminator_rules.*.len());
           while((ti < tlen) && !terminate, {
-            (rule : BlockRuleFn) = terminator_rules.*(ti);
-            if(rule(state, next_line, end_line, true), {
+            (rule : BlockRuleFn) = unsafe(terminator_rules.*(ti));
+            if(unsafe(rule(state, next_line, end_line, true)), {
               terminate = true;
             });
             ti = (ti + usize(1));
@@ -97,13 +97,13 @@ lheading :: (
 
   if(level == i32(0), {
     // Didn't find valid underline
-    state.*.parent_type = old_parent_type;
+    unsafe(state.*.parent_type = old_parent_type);
     return(false);
   });
 
-  (content : String) = state.*.get_lines(start_line, next_line, state.*.blk_indent, false).trim().to_owned();
+  (content : String) = unsafe(state.*.get_lines(start_line, next_line, state.*.blk_indent, false).trim().to_owned());
 
-  state.*.line = (next_line + i32(1));
+  unsafe(state.*.line = (next_line + i32(1)));
 
   (mut(h_tag) : &(str, static)) = "h1";
   if(level == i32(2), {
@@ -130,24 +130,24 @@ lheading :: (
   (mut(token_o) : Token) = Token.new(.TT_HEADING_OPEN, h_tag, i32(1));
   token_o.markup = marker_str;
   token_o.block = true;
-  token_o.map = .Some(MapRange(begin : start_line, end : state.*.line));
-  block_push_token(state, token_o);
+  token_o.map = .Some(MapRange(begin : start_line, end : unsafe(state.*.line)));
+  unsafe(block_push_token(state, token_o));
 
   // inline content
   (mut(token_i) : Token) = Token.new(.TT_INLINE, "", i32(0));
   token_i.content = str_view(&content);
   token_i.content_owned = .Some(content);
   token_i.block = true;
-  token_i.map = .Some(MapRange(begin : start_line, end : (state.*.line - i32(1))));
-  block_push_token(state, token_i);
+  token_i.map = .Some(MapRange(begin : start_line, end : (unsafe(state.*.line) - i32(1))));
+  unsafe(block_push_token(state, token_i));
 
   // heading_close
   (mut(token_c) : Token) = Token.new(.TT_HEADING_CLOSE, h_tag, i32(-1));
   token_c.markup = marker_str;
   token_c.block = true;
-  block_push_token(state, token_c);
+  unsafe(block_push_token(state, token_c));
 
-  state.*.parent_type = old_parent_type;
+  unsafe(state.*.parent_type = old_parent_type);
 
   true
 });

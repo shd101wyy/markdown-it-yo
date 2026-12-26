@@ -14,79 +14,81 @@ pragma(Pragma.AllowUnsafe);
 // Render attributes of a token, appending to result.
 // Appends strings like ` class="foo" id="bar"`.
 render_attrs :: (fn(result : *String, token : *Token) -> unit)(
-  match(
-    &token.*.attrs,
-    .None => (),
-    .Some(attrs) => {
-      (mut(i) : i32) = i32(0);
-      while(i < i32(attrs.len()), {
-        result.*.push_str(" ");
-        escape_html_to(result, str_view(&attrs(usize(i)).name));
-        result.*.push_str("=\"");
-        escape_html_to(result, str_view(&attrs(usize(i)).value));
-        result.*.push_str("\"");
-        i = (i + i32(1));
-      });
-    }
+  unsafe(
+    match(
+      &token.*.attrs,
+      .None => (),
+      .Some(attrs) => {
+        (mut(i) : i32) = i32(0);
+        while(i < i32(attrs.len()), {
+          result.*.push_str(" ");
+          escape_html_to(result, str_view(&attrs(usize(i)).name));
+          result.*.push_str("=\"");
+          escape_html_to(result, str_view(&attrs(usize(i)).value));
+          result.*.push_str("\"");
+          i = (i + i32(1));
+        });
+      }
+    )
   )
 );
 
 // Render a single token (open or close tag) as HTML, appending to result.
 // Handles self-closing tags (nesting == -1 with xhtml), and block-level newlines.
 render_token :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32, options : &Options) -> unit)({
-  (token : *Token) = addr_of(tokens(usize(idx)));
+  (token : *Token) = unsafe(addr_of(tokens(usize(idx))));
 
   // Tight list paragraphs: hide open/close tags
-  if(token.*.hidden, {
+  if(unsafe(token.*.hidden), {
     return(());
   });
 
   // Insert a newline before this tag if prev token was hidden
-  if(token.*.block && (token.*.nesting != i32(-1)) && (idx > i32(0)), {
-    (prev : *Token) = addr_of(tokens(usize(idx - i32(1))));
-    if(prev.*.hidden, {
-      result.*.push_str("\n");
+  if(unsafe(token.*.block) && (unsafe(token.*.nesting) != i32(-1)) && (idx > i32(0)), {
+    (prev : *Token) = unsafe(addr_of(tokens(usize(idx - i32(1)))));
+    if(unsafe(prev.*.hidden), {
+      unsafe(result.*.push_str("\n"));
     });
   });
 
   // Build tag
-  if(token.*.nesting == i32(-1), {
-    result.*.push_str("</");
-    result.*.push_str(token.*.tag);
+  if(unsafe(token.*.nesting) == i32(-1), {
+    unsafe(result.*.push_str("</"));
+    unsafe(result.*.push_str(token.*.tag));
   }, {
-    result.*.push_str("<");
-    result.*.push_str(token.*.tag);
+    unsafe(result.*.push_str("<"));
+    unsafe(result.*.push_str(token.*.tag));
   });
 
   // Render attributes
-  render_attrs(result, token);
+  unsafe(render_attrs(result, token));
 
   // Self-closing tag
-  if((token.*.nesting == i32(0)) && options.*.xhtml_out, {
-    result.*.push_str(" /");
+  if((unsafe(token.*.nesting) == i32(0)) && options.*.xhtml_out, {
+    unsafe(result.*.push_str(" /"));
   });
 
-  result.*.push_str(">");
+  unsafe(result.*.push_str(">"));
 
   // Add newline after block-level tags
-  if(token.*.block, {
+  if(unsafe(token.*.block), {
     (mut(need_lf) : bool) = true;
     // Suppress newline after opening tag if next token is inline or hidden
-    if(token.*.nesting == i32(1), {
+    if(unsafe(token.*.nesting) == i32(1), {
       if((idx + i32(1)) < i32(tokens.len()), {
-        (next_token : *Token) = addr_of(tokens(usize(idx + i32(1))));
-        if((next_token.*.type_name == .TT_INLINE) || next_token.*.hidden, {
+        (next_token : *Token) = unsafe(addr_of(tokens(usize(idx + i32(1)))));
+        if((unsafe(next_token.*.type_name) == .TT_INLINE) || unsafe(next_token.*.hidden), {
           need_lf = false;
         }, {
           // Opening + closing tag of same type, e.g. <li></li>
-          if((next_token.*.nesting == i32(-1)) && (next_token.*.tag == token.*.tag), {
+          if((unsafe(next_token.*.nesting) == i32(-1)) && (unsafe(next_token.*.tag) == unsafe(token.*.tag)), {
             need_lf = false;
           });
         });
       });
     });
     if(need_lf, {
-      result.*.push_str("\n");
+      unsafe(result.*.push_str("\n"));
     });
   });
 });
@@ -96,27 +98,27 @@ render_token :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32,
 // ============================================================================
 
 _render_code_inline :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32, options : &Options) -> unit)({
-  (token : *Token) = addr_of(tokens(usize(idx)));
-  result.*.push_str("<code");
-  render_attrs(result, token);
-  result.*.push_str(">");
-  escape_html_to(result, token.*.content);
-  result.*.push_str("</code>");
+  (token : *Token) = unsafe(addr_of(tokens(usize(idx))));
+  unsafe(result.*.push_str("<code"));
+  unsafe(render_attrs(result, token));
+  unsafe(result.*.push_str(">"));
+  unsafe(escape_html_to(result, token.*.content));
+  unsafe(result.*.push_str("</code>"));
 });
 
 _render_code_block :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32, options : &Options) -> unit)({
-  (token : *Token) = addr_of(tokens(usize(idx)));
-  result.*.push_str("<pre");
-  render_attrs(result, token);
-  result.*.push_str("><code>");
-  escape_html_to(result, token.*.content);
-  result.*.push_str("</code></pre>\n");
+  (token : *Token) = unsafe(addr_of(tokens(usize(idx))));
+  unsafe(result.*.push_str("<pre"));
+  unsafe(render_attrs(result, token));
+  unsafe(result.*.push_str("><code>"));
+  unsafe(escape_html_to(result, token.*.content));
+  unsafe(result.*.push_str("</code></pre>\n"));
 });
 
 _render_fence :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32, options : &Options) -> unit)({
-  (token : *Token) = addr_of(tokens(usize(idx)));
+  (token : *Token) = unsafe(addr_of(tokens(usize(idx))));
   (info : String) = cond(
-    (token.*.info.len() > usize(0)) => unescape_all(String.from(token.*.info)).trim().to_owned(),
+    (unsafe(token.*.info.len()) > usize(0)) => unescape_all(String.from(unsafe(token.*.info))).trim().to_owned(),
     true => String.new()
   );
 
@@ -144,20 +146,20 @@ _render_fence :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32
 
   // TODO: highlight callback support
   if(lang_name.len() > usize(0), {
-    result.*.push_str("<pre><code class=\"");
-    result.*.push_str(options.*.lang_prefix.as_str());
-    escape_html_to(result, str_view(&lang_name));
-    result.*.push_str("\"");
-    render_attrs(result, token);
-    result.*.push_str(">");
-    escape_html_to(result, token.*.content);
-    result.*.push_str("</code></pre>\n");
+    unsafe(result.*.push_str("<pre><code class=\""));
+    unsafe(result.*.push_str(options.*.lang_prefix.as_str()));
+    unsafe(escape_html_to(result, str_view(&lang_name)));
+    unsafe(result.*.push_str("\""));
+    unsafe(render_attrs(result, token));
+    unsafe(result.*.push_str(">"));
+    unsafe(escape_html_to(result, token.*.content));
+    unsafe(result.*.push_str("</code></pre>\n"));
   }, {
-    result.*.push_str("<pre><code");
-    render_attrs(result, token);
-    result.*.push_str(">");
-    escape_html_to(result, token.*.content);
-    result.*.push_str("</code></pre>\n");
+    unsafe(result.*.push_str("<pre><code"));
+    unsafe(render_attrs(result, token));
+    unsafe(result.*.push_str(">"));
+    unsafe(escape_html_to(result, token.*.content));
+    unsafe(result.*.push_str("</code></pre>\n"));
   });
 });
 
@@ -168,7 +170,7 @@ render_inline_as_text :: (fn(result : *String, tokens : &ArrayList(Token)) -> un
   while(i < i32(tokens.len()), {
     (tn : TokenType) = tokens(usize(i)).type_name;
     cond(
-      (tn == .TT_TEXT) => result.*.push_str(tokens(usize(i)).content),
+      (tn == .TT_TEXT) => unsafe(result.*.push_str(tokens(usize(i)).content)),
       (tn == .TT_IMAGE) => {
         // Match the element itself: a borrowed element's field cannot be
         // the scrutinee (issues/2026-11-05-a-borrowed-element-field-scrutinee-is-e0901.md).
@@ -181,10 +183,10 @@ render_inline_as_text :: (fn(result : *String, tokens : &ArrayList(Token)) -> un
         );
       },
       ((tn == .TT_HTML_INLINE) || (tn == .TT_HTML_BLOCK)) => {
-        result.*.push_str(tokens(usize(i)).content);
+        unsafe(result.*.push_str(tokens(usize(i)).content));
       },
       ((tn == .TT_SOFTBREAK) || (tn == .TT_HARDBREAK)) => {
-        result.*.push_str("\n");
+        unsafe(result.*.push_str("\n"));
       },
       true => ()
     );
@@ -193,19 +195,21 @@ render_inline_as_text :: (fn(result : *String, tokens : &ArrayList(Token)) -> un
 });
 
 _render_image :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32, options : &Options) -> unit)({
-  (token : *Token) = addr_of(tokens(usize(idx)));
+  (token : *Token) = unsafe(addr_of(tokens(usize(idx))));
   // Alt text: strip markdown from children (render_inline_as_text)
-  (alt_text : String) = match(
-    &token.*.children,
-    .Some(children) => {
-      (mut(buf) : String) = String.new();
-      render_inline_as_text(addr_of(buf), &children.*);
-      buf
-    },
-    .None => byte_substring(token.*.content, i32(0), i32(token.*.content.len()))
+  (alt_text : String) = unsafe(
+    match(
+      &token.*.children,
+      .Some(children) => {
+        (mut(buf) : String) = String.new();
+        render_inline_as_text(addr_of(buf), &children.*);
+        buf
+      },
+      .None => byte_substring(token.*.content, i32(0), i32(token.*.content.len()))
+    )
   );
   // Find and update the alt attribute
-  attrs_place := &mut token.*.attrs;
+  attrs_place := unsafe(&mut token.*.attrs);
   match(
     attrs_place,
     .Some(attrs) => {
@@ -220,36 +224,36 @@ _render_image :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32
     .None => ()
   );
   // `token` points into the list, so the alt update is already in place
-  render_token(result, tokens, idx, options);
+  unsafe(render_token(result, tokens, idx, options));
 });
 
 _render_hardbreak :: (fn(result : *String, options : &Options) -> unit)(
   cond(
-    options.*.xhtml_out => result.*.push_str("<br />\n"),
-    true => result.*.push_str("<br>\n")
+    options.*.xhtml_out => unsafe(result.*.push_str("<br />\n")),
+    true => unsafe(result.*.push_str("<br>\n"))
   )
 );
 
 _render_softbreak :: (fn(result : *String, options : &Options) -> unit)(
   cond(
     options.*.breaks => cond(
-      options.*.xhtml_out => result.*.push_str("<br />\n"),
-      true => result.*.push_str("<br>\n")
+      options.*.xhtml_out => unsafe(result.*.push_str("<br />\n")),
+      true => unsafe(result.*.push_str("<br>\n"))
     ),
-    true => result.*.push_str("\n")
+    true => unsafe(result.*.push_str("\n"))
   )
 );
 
 _render_text :: (fn(result : *String, token : *Token) -> unit)(
-  escape_html_to(result, token.*.content)
+  unsafe(escape_html_to(result, token.*.content))
 );
 
 _render_html_block :: (fn(result : *String, token : *Token) -> unit)(
-  result.*.push_str(token.*.content)
+  unsafe(result.*.push_str(token.*.content))
 );
 
 _render_html_inline :: (fn(result : *String, token : *Token) -> unit)(
-  result.*.push_str(token.*.content)
+  unsafe(result.*.push_str(token.*.content))
 );
 
 // ============================================================================
@@ -258,21 +262,21 @@ _render_html_inline :: (fn(result : *String, token : *Token) -> unit)(
 
 // Render a single token to HTML (dispatches by type), appending to result.
 _render_one_token :: (fn(result : *String, tokens : &mut ArrayList(Token), idx : i32, options : &Options) -> unit)({
-  (token : *Token) = addr_of(tokens(usize(idx)));
-  (type_name : TokenType) = token.*.type_name;
+  (token : *Token) = unsafe(addr_of(tokens(usize(idx))));
+  (type_name : TokenType) = unsafe(token.*.type_name);
 
   cond(
-    (type_name == .TT_CODE_INLINE) => _render_code_inline(result, tokens, idx, options),
-    (type_name == .TT_CODE_BLOCK) => _render_code_block(result, tokens, idx, options),
-    (type_name == .TT_FENCE) => _render_fence(result, tokens, idx, options),
-    (type_name == .TT_IMAGE) => _render_image(result, tokens, idx, options),
-    (type_name == .TT_HARDBREAK) => _render_hardbreak(result, options),
-    (type_name == .TT_SOFTBREAK) => _render_softbreak(result, options),
-    (type_name == .TT_TEXT) => _render_text(result, token),
-    (type_name == .TT_TEXT_SPECIAL) => _render_text(result, token),
-    (type_name == .TT_HTML_BLOCK) => _render_html_block(result, token),
-    (type_name == .TT_HTML_INLINE) => _render_html_inline(result, token),
-    true => render_token(result, tokens, idx, options)
+    (type_name == .TT_CODE_INLINE) => unsafe(_render_code_inline(result, tokens, idx, options)),
+    (type_name == .TT_CODE_BLOCK) => unsafe(_render_code_block(result, tokens, idx, options)),
+    (type_name == .TT_FENCE) => unsafe(_render_fence(result, tokens, idx, options)),
+    (type_name == .TT_IMAGE) => unsafe(_render_image(result, tokens, idx, options)),
+    (type_name == .TT_HARDBREAK) => unsafe(_render_hardbreak(result, options)),
+    (type_name == .TT_SOFTBREAK) => unsafe(_render_softbreak(result, options)),
+    (type_name == .TT_TEXT) => unsafe(_render_text(result, token)),
+    (type_name == .TT_TEXT_SPECIAL) => unsafe(_render_text(result, token)),
+    (type_name == .TT_HTML_BLOCK) => unsafe(_render_html_block(result, token)),
+    (type_name == .TT_HTML_INLINE) => unsafe(_render_html_inline(result, token)),
+    true => unsafe(render_token(result, tokens, idx, options))
   );
 });
 
@@ -282,7 +286,7 @@ render_inline :: (fn(result : *String, tokens : &mut ArrayList(Token), options :
   (mut(i) : i32) = i32(0);
 
   while(i < len, {
-    _render_one_token(result, tokens, i, options);
+    unsafe(_render_one_token(result, tokens, i, options));
     i = (i + i32(1));
   });
 });
@@ -296,21 +300,21 @@ render :: (fn(tokens : &mut ArrayList(Token), options : &Options, src_byte_len :
   (mut(i) : i32) = i32(0);
 
   while(i < len, {
-    (token : *Token) = addr_of(tokens(usize(i)));
-    (type_name : TokenType) = token.*.type_name;
+    (token : *Token) = unsafe(addr_of(tokens(usize(i))));
+    (type_name : TokenType) = unsafe(token.*.type_name);
 
     if(type_name == .TT_INLINE, {
       // Render inline children
-      children_place := &mut token.*.children;
+      children_place := unsafe(&mut token.*.children);
       match(
         children_place,
         .Some(children) => {
-          render_inline(addr_of(result), children, options);
+          unsafe(render_inline(addr_of(result), children, options));
         },
         .None => ()
       );
     }, {
-      _render_one_token(addr_of(result), tokens, i, options);
+      unsafe(_render_one_token(addr_of(result), tokens, i, options));
     });
 
     i = (i + i32(1));

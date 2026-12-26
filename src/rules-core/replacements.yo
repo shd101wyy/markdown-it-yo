@@ -74,13 +74,13 @@ _collapse_dots :: (fn(content : String) -> String)({
     bytes.ptr(),
     .Some(src_ptr) => {
       while(i < len, {
-        if((src_ptr.add(i)).* == u8(0x2E), {
+        if(unsafe((src_ptr.add(i)).*) == u8(0x2E), {
           // Flush bytes before dot run
           if(i > run_start, {
-            out.extend_from_ptr(src_ptr.add(run_start), i - run_start);
+            unsafe(out.extend_from_ptr(src_ptr.add(run_start), i - run_start));
           });
           (dot_start : usize) = i;
-          while((i < len) && ((src_ptr.add(i)).* == u8(0x2E)), {
+          while((i < len) && (unsafe((src_ptr.add(i)).*) == u8(0x2E)), {
             i = (i + usize(1));
           });
           if((i - dot_start) >= usize(2), {
@@ -97,7 +97,7 @@ _collapse_dots :: (fn(content : String) -> String)({
         });
       });
       if(len > run_start, {
-        out.extend_from_ptr(src_ptr.add(run_start), len - run_start);
+        unsafe(out.extend_from_ptr(src_ptr.add(run_start), len - run_start));
       });
     },
     .None => ()
@@ -118,14 +118,14 @@ _collapse_excl_question :: (fn(content : String) -> String)({
     bytes.ptr(),
     .Some(src_ptr) => {
       while(i < len, {
-        (b : u8) = (src_ptr.add(i)).*;
+        (b : u8) = unsafe((src_ptr.add(i)).*);
         if((b == u8(0x3F)) || (b == u8(0x21)), {
           // Flush bytes before this run
           if(i > run_start, {
-            out.extend_from_ptr(src_ptr.add(run_start), i - run_start);
+            unsafe(out.extend_from_ptr(src_ptr.add(run_start), i - run_start));
           });
           (char_start : usize) = i;
-          while((i < len) && ((src_ptr.add(i)).* == b), {
+          while((i < len) && (unsafe((src_ptr.add(i)).*) == b), {
             i = (i + usize(1));
           });
           (run_len : usize) = (i - char_start);
@@ -146,7 +146,7 @@ _collapse_excl_question :: (fn(content : String) -> String)({
         });
       });
       if(len > run_start, {
-        out.extend_from_ptr(src_ptr.add(run_start), len - run_start);
+        unsafe(out.extend_from_ptr(src_ptr.add(run_start), len - run_start));
       });
     },
     .None => ()
@@ -167,12 +167,12 @@ _collapse_commas :: (fn(content : String) -> String)({
     bytes.ptr(),
     .Some(src_ptr) => {
       while(i < len, {
-        if((src_ptr.add(i)).* == u8(0x2C), {
+        if(unsafe((src_ptr.add(i)).*) == u8(0x2C), {
           // Flush bytes before comma run
           if(i > run_start, {
-            out.extend_from_ptr(src_ptr.add(run_start), i - run_start);
+            unsafe(out.extend_from_ptr(src_ptr.add(run_start), i - run_start));
           });
-          while((i < len) && ((src_ptr.add(i)).* == u8(0x2C)), {
+          while((i < len) && (unsafe((src_ptr.add(i)).*) == u8(0x2C)), {
             i = (i + usize(1));
           });
           out.push(u8(0x2C));
@@ -182,7 +182,7 @@ _collapse_commas :: (fn(content : String) -> String)({
         });
       });
       if(len > run_start, {
-        out.extend_from_ptr(src_ptr.add(run_start), len - run_start);
+        unsafe(out.extend_from_ptr(src_ptr.add(run_start), len - run_start));
       });
     },
     .None => ()
@@ -212,22 +212,22 @@ _replace_dashes :: (fn(content : String) -> String)({
     bytes.ptr(),
     .Some(src_ptr) => {
       while(i < len, {
-        if((src_ptr.add(i)).* == u8(0x2D), {
+        if(unsafe((src_ptr.add(i)).*) == u8(0x2D), {
           // Flush bytes before dash run
           if(i > run_start, {
-            out.extend_from_ptr(src_ptr.add(run_start), i - run_start);
+            unsafe(out.extend_from_ptr(src_ptr.add(run_start), i - run_start));
           });
           (dash_start : usize) = i;
-          while((i < len) && ((src_ptr.add(i)).* == u8(0x2D)), {
+          while((i < len) && (unsafe((src_ptr.add(i)).*) == u8(0x2D)), {
             i = (i + usize(1));
           });
           (dash_count : usize) = (i - dash_start);
 
           // Get prev/next bytes for context
           (has_prev : bool) = (dash_start > usize(0));
-          (prev_byte : u8) = cond(has_prev => (src_ptr.add(dash_start - usize(1))).*, true => u8(0));
+          (prev_byte : u8) = cond(has_prev => unsafe((src_ptr.add(dash_start - usize(1))).*), true => u8(0));
           (has_next : bool) = (i < len);
-          (next_byte : u8) = cond(has_next => (src_ptr.add(i)).*, true => u8(0));
+          (next_byte : u8) = cond(has_next => unsafe((src_ptr.add(i)).*), true => u8(0));
 
           cond(
             (dash_count == usize(3)) => {
@@ -276,7 +276,7 @@ _replace_dashes :: (fn(content : String) -> String)({
         });
       });
       if(len > run_start, {
-        out.extend_from_ptr(src_ptr.add(run_start), len - run_start);
+        unsafe(out.extend_from_ptr(src_ptr.add(run_start), len - run_start));
       });
     },
     .None => ()
@@ -312,17 +312,17 @@ _replace_scoped :: (fn(inline_tokens : &mut ArrayList(Token)) -> unit)({
   (mut(inside_autolink) : i32) = i32(0);
   (mut(i) : i32) = (i32(inline_tokens.len()) - i32(1));
   while(i >= i32(0), {
-    (token : *Token) = addr_of(inline_tokens(usize(i)));
-    if((token.*.type_name == .TT_TEXT) && (inside_autolink == i32(0)), {
-      (content_s : String) = byte_substring(token.*.content, i32(0), i32(token.*.content.len()));
+    (token : *Token) = unsafe(addr_of(inline_tokens(usize(i))));
+    if((unsafe(token.*.type_name) == .TT_TEXT) && (inside_autolink == i32(0)), {
+      (content_s : String) = byte_substring(unsafe(token.*.content), i32(0), i32(unsafe(token.*.content.len())));
       (replaced : String) = _replace_scoped_abbrs(content_s);
-      token.*.content = str_view(&replaced);
-      token.*.content_owned = .Some(replaced);
+      unsafe(token.*.content = str_view(&replaced));
+      unsafe(token.*.content_owned = .Some(replaced));
     });
-    if((token.*.type_name == .TT_LINK_OPEN) && (token.*.info == "auto"), {
+    if((unsafe(token.*.type_name) == .TT_LINK_OPEN) && (unsafe(token.*.info) == "auto"), {
       inside_autolink = (inside_autolink - i32(1));
     });
-    if((token.*.type_name == .TT_LINK_CLOSE) && (token.*.info == "auto"), {
+    if((unsafe(token.*.type_name) == .TT_LINK_CLOSE) && (unsafe(token.*.info) == "auto"), {
       inside_autolink = (inside_autolink + i32(1));
     });
     i = (i - i32(1));
@@ -335,19 +335,19 @@ _replace_rare_tokens :: (fn(inline_tokens : &mut ArrayList(Token)) -> unit)({
   (mut(inside_autolink) : i32) = i32(0);
   (mut(i) : i32) = (i32(inline_tokens.len()) - i32(1));
   while(i >= i32(0), {
-    (token : *Token) = addr_of(inline_tokens(usize(i)));
-    if((token.*.type_name == .TT_TEXT) && (inside_autolink == i32(0)), {
-      if(_has_rare_chars(token.*.content), {
-        (content_s : String) = byte_substring(token.*.content, i32(0), i32(token.*.content.len()));
+    (token : *Token) = unsafe(addr_of(inline_tokens(usize(i))));
+    if((unsafe(token.*.type_name) == .TT_TEXT) && (inside_autolink == i32(0)), {
+      if(_has_rare_chars(unsafe(token.*.content)), {
+        (content_s : String) = byte_substring(unsafe(token.*.content), i32(0), i32(unsafe(token.*.content.len())));
         (replaced : String) = _replace_rare(content_s);
-        token.*.content = str_view(&replaced);
-        token.*.content_owned = .Some(replaced);
+        unsafe(token.*.content = str_view(&replaced));
+        unsafe(token.*.content_owned = .Some(replaced));
       });
     });
-    if((token.*.type_name == .TT_LINK_OPEN) && (token.*.info == "auto"), {
+    if((unsafe(token.*.type_name) == .TT_LINK_OPEN) && (unsafe(token.*.info) == "auto"), {
       inside_autolink = (inside_autolink - i32(1));
     });
-    if((token.*.type_name == .TT_LINK_CLOSE) && (token.*.info == "auto"), {
+    if((unsafe(token.*.type_name) == .TT_LINK_CLOSE) && (unsafe(token.*.info) == "auto"), {
       inside_autolink = (inside_autolink + i32(1));
     });
     i = (i - i32(1));
@@ -356,19 +356,19 @@ _replace_rare_tokens :: (fn(inline_tokens : &mut ArrayList(Token)) -> unit)({
 
 // Main replacements rule — iterate block tokens in reverse, process inline tokens.
 replacements :: (fn(state : *StateCore) -> unit)({
-  block_tokens := &mut state.*.tokens;
+  block_tokens := unsafe(&mut state.*.tokens);
   (mut(blk_idx) : i32) = (i32(block_tokens.len()) - i32(1));
   while(blk_idx >= i32(0), {
-    (block_tok : *Token) = addr_of(block_tokens(usize(blk_idx)));
-    if(block_tok.*.type_name == .TT_INLINE, {
-      children_place := &mut block_tok.*.children;
+    (block_tok : *Token) = unsafe(addr_of(block_tokens(usize(blk_idx))));
+    if(unsafe(block_tok.*.type_name) == .TT_INLINE, {
+      children_place := unsafe(&mut block_tok.*.children);
       match(
         children_place,
         .Some(children) => {
-          if(_has_scoped_abbr(block_tok.*.content), {
+          if(_has_scoped_abbr(unsafe(block_tok.*.content)), {
             _replace_scoped(children);
           });
-          if(_has_rare_chars(block_tok.*.content), {
+          if(_has_rare_chars(unsafe(block_tok.*.content)), {
             _replace_rare_tokens(children);
           });
         },

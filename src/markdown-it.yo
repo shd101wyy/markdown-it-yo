@@ -70,35 +70,35 @@ new_markdown_it_with_options :: (fn(opts : Options) -> MarkdownIt)(
 
 // Core block rule: run the block parser on state.src
 _core_block :: (fn(state : *StateCore, block_parser : &ParserBlock, html_enabled : bool, enable_table : bool) -> unit)({
-  if(state.*.inline_mode, {
+  if(unsafe(state.*.inline_mode), {
     // In inline mode, wrap entire source as a single inline token
     (mut(token) : Token) = Token.new(.TT_INLINE, "", i32(0));
     // The token owns a copy of the source; its content views that copy (a
     // String's heap buffer does not move when the String does).
-    owned := state.*.src.clone();
+    owned := unsafe(state.*.src.clone());
     token.content = str_view(&owned);
     token.content_owned = .Some(owned);
-    _ := state.*.tokens.push(token);
+    _ := unsafe(state.*.tokens.push(token));
   }, {
     // Run block parser
-    block_parser.parse(str_view(&state.*.src), state.*.env, &mut state.*.tokens, html_enabled, enable_table);
+    unsafe(block_parser.parse(str_view(&state.*.src), state.*.env, &mut state.*.tokens, html_enabled, enable_table));
   });
 });
 
 // Core inline rule: for each 'inline' token, parse its content
 _core_inline :: (fn(state : *StateCore, inline_parser : &ParserInline, html_enabled : bool, enable_strikethrough : bool) -> unit)({
-  (len : i32) = i32(state.*.tokens.len());
+  (len : i32) = i32(unsafe(state.*.tokens.len()));
   (mut(i) : i32) = i32(0);
 
   while(i < len, {
-    (token : *Token) = addr_of(state.*.tokens(usize(i)));
-    if(token.*.type_name == .TT_INLINE, {
+    (token : *Token) = unsafe(addr_of(state.*.tokens(usize(i))));
+    if(unsafe(token.*.type_name) == .TT_INLINE, {
       // Estimate ~1 inline token per 5 bytes of content
-      (content_len : usize) = token.*.content.len();
+      (content_len : usize) = unsafe(token.*.content.len());
       (est_children : usize) = ((content_len / usize(5)) + usize(4));
       (mut(children) : ArrayList(Token)) = ArrayList(Token).with_capacity(est_children);
-      inline_parser.parse(token.*.content, state.*.env, &mut children, html_enabled, enable_strikethrough);
-      token.*.children = .Some(children);
+      unsafe(inline_parser.parse(token.*.content, state.*.env, &mut children, html_enabled, enable_strikethrough));
+      unsafe(token.*.children = .Some(children));
     });
     i = (i + i32(1));
   });
@@ -109,25 +109,25 @@ impl(
   // Parse markdown source into a token stream.
   parse : (fn(self : &Self, src : String) -> ParsedDocument)({
     mut(env) := new_env();
-    mut(state) := new_state_core(src, addr_of(env));
+    mut(state) := unsafe(new_state_core(src, addr_of(env)));
 
     // Core pipeline
     // 1. Normalize
-    normalize(addr_of(state));
+    unsafe(normalize(addr_of(state)));
     // 2. Block parse
-    _core_block(addr_of(state), &self.block, self.options.html, self.options.enable_table);
+    unsafe(_core_block(addr_of(state), &self.block, self.options.html, self.options.enable_table));
     // 3. Inline parse
-    _core_inline(addr_of(state), &self.inline_parser, self.options.html, self.options.enable_strikethrough);
+    unsafe(_core_inline(addr_of(state), &self.inline_parser, self.options.html, self.options.enable_strikethrough));
     // 4. Typographer replacements (if enabled)
     if(self.options.typographer, {
-      replacements(addr_of(state));
+      unsafe(replacements(addr_of(state)));
     });
     // 5. Smartquotes (if enabled)
     if(self.options.typographer, {
-      smartquotes(addr_of(state), &self.options.quotes);
+      unsafe(smartquotes(addr_of(state), &self.options.quotes));
     });
     // 6. Text join
-    text_join(addr_of(state));
+    unsafe(text_join(addr_of(state)));
 
     ParsedDocument(
       tokens : replace(&mut state.tokens, ArrayList(Token).new()),

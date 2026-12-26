@@ -135,15 +135,15 @@ process_delimiters :: (fn(delimiters : &mut ArrayList(Delimiter)) -> unit)({
 });
 
 link_pairs :: (fn(state : *StateInline) -> unit)({
-  process_delimiters(&mut state.*.delimiters);
+  unsafe(process_delimiters(&mut state.*.delimiters));
 
-  (max : i32) = i32(state.*.tokens_meta.len());
+  (max : i32) = i32(unsafe(state.*.tokens_meta.len()));
   (mut(curr) : i32) = i32(0);
   while(curr < max, {
     // Take the meta out, balance its list, put it back.
-    mut(m) := replace(&mut state.*.tokens_meta(usize(curr)), Option(TokenMeta).None);
+    mut(m) := unsafe(replace(&mut state.*.tokens_meta(usize(curr)), Option(TokenMeta).None));
     match(&mut m, .Some(tm) => process_delimiters(&mut tm.delimiters), .None => ());
-    state.*.tokens_meta(usize(curr)) = m;
+    unsafe(state.*.tokens_meta(usize(curr)) = m);
     curr = (curr + i32(1));
   });
 });

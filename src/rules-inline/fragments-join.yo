@@ -12,32 +12,32 @@ pragma(Pragma.AllowUnsafe);
 
 fragments_join :: (fn(state : *StateInline) -> unit)({
   (mut(level) : i32) = i32(0);
-  tokens := &mut state.*.tokens;
+  tokens := unsafe(&mut state.*.tokens);
   (max : i32) = i32(tokens.len());
 
   (mut(curr) : i32) = i32(0);
   (mut(last) : i32) = i32(0);
 
   while(curr < max, {
-    (tok : *Token) = addr_of(tokens(usize(curr)));
+    (tok : *Token) = unsafe(addr_of(tokens(usize(curr))));
 
     // re-calculate levels
-    if(tok.*.nesting < i32(0), {
+    if(unsafe(tok.*.nesting) < i32(0), {
       level = (level - i32(1));
     });
-    tok.*.level = level;
-    if(tok.*.nesting > i32(0), {
+    unsafe(tok.*.level = level);
+    if(unsafe(tok.*.nesting) > i32(0), {
       level = (level + i32(1));
     });
 
-    if((tok.*.type_name == .TT_TEXT) && ((curr + i32(1)) < max), {
-      (next_tok : *Token) = addr_of(tokens(usize(curr + i32(1))));
-      if(next_tok.*.type_name == .TT_TEXT, {
+    if((unsafe(tok.*.type_name) == .TT_TEXT) && ((curr + i32(1)) < max), {
+      (next_tok : *Token) = unsafe(addr_of(tokens(usize(curr + i32(1)))));
+      if(unsafe(next_tok.*.type_name) == .TT_TEXT, {
         // collapse two adjacent text nodes: next.content = tok.content + next.content
-        (mut(combined) : String) = byte_substring(tok.*.content, i32(0), i32(tok.*.content.len()));
-        combined.push_str(next_tok.*.content);
-        next_tok.*.content = str_view(&combined);
-        next_tok.*.content_owned = .Some(combined);
+        (mut(combined) : String) = byte_substring(unsafe(tok.*.content), i32(0), i32(unsafe(tok.*.content.len())));
+        combined.push_str(unsafe(next_tok.*.content));
+        unsafe(next_tok.*.content = str_view(&combined));
+        unsafe(next_tok.*.content_owned = .Some(combined));
       }, {
         if(curr != last, {
           tokens.swap(usize(last), usize(curr));

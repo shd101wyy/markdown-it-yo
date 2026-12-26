@@ -20,29 +20,29 @@ paragraph :: (
     terminator_rules : *ArrayList(BlockRuleFn)
   ) -> bool
 )({
-  (old_parent_type : i32) = state.*.parent_type;
+  (old_parent_type : i32) = unsafe(state.*.parent_type);
   (mut(next_line) : i32) = (start_line + i32(1));
-  state.*.parent_type = PARENT_PARAGRAPH;
+  unsafe(state.*.parent_type = PARENT_PARAGRAPH);
 
   // jump line-by-line until empty one or EOF
   (mut(searching) : bool) = true;
-  while((next_line < end_line) && !state.*.is_empty(next_line) && searching, {
+  while((next_line < end_line) && !unsafe(state.*.is_empty(next_line)) && searching, {
     // this would be a code block normally, but after paragraph
     // it's considered a lazy continuation regardless of what's there
-    if((state.*.s_count(usize(next_line)) - state.*.blk_indent) > i32(3), {
+    if((unsafe(state.*.s_count(usize(next_line))) - unsafe(state.*.blk_indent)) > i32(3), {
       next_line = (next_line + i32(1));
     }, {
       // quirk for blockquotes, this line should already be checked by that rule
-      if(state.*.s_count(usize(next_line)) < i32(0), {
+      if(unsafe(state.*.s_count(usize(next_line))) < i32(0), {
         next_line = (next_line + i32(1));
       }, {
         // Some tags can terminate paragraph without empty line.
         (mut(terminate) : bool) = false;
         (mut(ti) : usize) = usize(0);
-        (tlen : usize) = terminator_rules.*.len();
+        (tlen : usize) = unsafe(terminator_rules.*.len());
         while((ti < tlen) && !terminate, {
-          (rule : BlockRuleFn) = terminator_rules.*(ti);
-          if(rule(state, next_line, end_line, true), {
+          (rule : BlockRuleFn) = unsafe(terminator_rules.*(ti));
+          if(unsafe(rule(state, next_line, end_line, true)), {
             terminate = true;
           });
           ti = (ti + usize(1));
@@ -56,30 +56,30 @@ paragraph :: (
     });
   });
 
-  (content : String) = state.*.get_lines(start_line, next_line, state.*.blk_indent, false).trim().to_owned();
+  (content : String) = unsafe(state.*.get_lines(start_line, next_line, state.*.blk_indent, false).trim().to_owned());
 
-  state.*.line = next_line;
+  unsafe(state.*.line = next_line);
 
   // paragraph_open
   (mut(token_o) : Token) = Token.new(.TT_PARAGRAPH_OPEN, "p", i32(1));
   token_o.block = true;
-  token_o.map = .Some(MapRange(begin : start_line, end : state.*.line));
-  block_push_token(state, token_o);
+  token_o.map = .Some(MapRange(begin : start_line, end : unsafe(state.*.line)));
+  unsafe(block_push_token(state, token_o));
 
   // inline content
   (mut(token_i) : Token) = Token.new(.TT_INLINE, "", i32(0));
   token_i.content = str_view(&content);
   token_i.content_owned = .Some(content);
   token_i.block = true;
-  token_i.map = .Some(MapRange(begin : start_line, end : state.*.line));
-  block_push_token(state, token_i);
+  token_i.map = .Some(MapRange(begin : start_line, end : unsafe(state.*.line)));
+  unsafe(block_push_token(state, token_i));
 
   // paragraph_close
   (mut(token_c) : Token) = Token.new(.TT_PARAGRAPH_CLOSE, "p", i32(-1));
   token_c.block = true;
-  block_push_token(state, token_c);
+  unsafe(block_push_token(state, token_c));
 
-  state.*.parent_type = old_parent_type;
+  unsafe(state.*.parent_type = old_parent_type);
 
   true
 });

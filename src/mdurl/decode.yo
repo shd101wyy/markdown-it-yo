@@ -46,38 +46,38 @@ _should_keep_encoded :: (fn(code : u8, exclude : &(str, static)) -> bool)({
 _append_utf8 :: (fn(result : *ArrayList(u8), cp : u32) -> unit)({
   cond(
     (cp < u32(0x80)) => {
-      result.*.push(u8(cp));
+      unsafe(result.*.push(u8(cp)));
     },
     (cp < u32(0x800)) => {
-      result.*.push(u8(u32(0xC0) | (cp >> u32(6))));
-      result.*.push(u8(u32(0x80) | (cp & u32(0x3F))));
+      unsafe(result.*.push(u8(u32(0xC0) | (cp >> u32(6)))));
+      unsafe(result.*.push(u8(u32(0x80) | (cp & u32(0x3F)))));
     },
     (cp < u32(0x10000)) => {
-      result.*.push(u8(u32(0xE0) | (cp >> u32(12))));
-      result.*.push(u8(u32(0x80) | ((cp >> u32(6)) & u32(0x3F))));
-      result.*.push(u8(u32(0x80) | (cp & u32(0x3F))));
+      unsafe(result.*.push(u8(u32(0xE0) | (cp >> u32(12)))));
+      unsafe(result.*.push(u8(u32(0x80) | ((cp >> u32(6)) & u32(0x3F)))));
+      unsafe(result.*.push(u8(u32(0x80) | (cp & u32(0x3F)))));
     },
     true => {
-      result.*.push(u8(u32(0xF0) | (cp >> u32(18))));
-      result.*.push(u8(u32(0x80) | ((cp >> u32(12)) & u32(0x3F))));
-      result.*.push(u8(u32(0x80) | ((cp >> u32(6)) & u32(0x3F))));
-      result.*.push(u8(u32(0x80) | (cp & u32(0x3F))));
+      unsafe(result.*.push(u8(u32(0xF0) | (cp >> u32(18)))));
+      unsafe(result.*.push(u8(u32(0x80) | ((cp >> u32(12)) & u32(0x3F)))));
+      unsafe(result.*.push(u8(u32(0x80) | ((cp >> u32(6)) & u32(0x3F)))));
+      unsafe(result.*.push(u8(u32(0x80) | (cp & u32(0x3F)))));
     }
   );
 });
 
 // Append a percent-encoded byte (%XX) to result
 _append_percent :: (fn(result : *ArrayList(u8), b : u8) -> unit)({
-  result.*.push(u8(0x25));
-  result.*.push(_to_hex_upper(b / u8(16)));
-  result.*.push(_to_hex_upper(b % u8(16)));
+  unsafe(result.*.push(u8(0x25)));
+  unsafe(result.*.push(_to_hex_upper(b / u8(16))));
+  unsafe(result.*.push(_to_hex_upper(b % u8(16))));
 });
 
 // U+FFFD replacement character in UTF-8: EF BF BD
 _append_replacement :: (fn(result : *ArrayList(u8)) -> unit)({
-  result.*.push(u8(0xEF));
-  result.*.push(u8(0xBF));
-  result.*.push(u8(0xBD));
+  unsafe(result.*.push(u8(0xEF)));
+  unsafe(result.*.push(u8(0xBF)));
+  unsafe(result.*.push(u8(0xBD)));
 });
 
 // Try to read the next byte from a %XX sequence at position i in bytes.
@@ -86,11 +86,11 @@ _read_percent_byte :: (fn(bytes : *ArrayList(u8), i : usize, len : usize) -> i32
   if(!((i + usize(2)) < len), {
     return(i32(-1));
   });
-  if(!(bytes.*(i) == u8(0x25)), {
+  if(!(unsafe(bytes.*(i)) == u8(0x25)), {
     return(i32(-1));
   });
-  (h1 : i32) = _hex_val(bytes.*(i + usize(1)));
-  (h2 : i32) = _hex_val(bytes.*(i + usize(2)));
+  (h1 : i32) = _hex_val(unsafe(bytes.*(i + usize(1))));
+  (h2 : i32) = _hex_val(unsafe(bytes.*(i + usize(2))));
   if((h1 < i32(0)) || (h2 < i32(0)), {
     return(i32(-1));
   });
@@ -116,7 +116,7 @@ decode :: (fn(input : String, exclude : &(str, static)) -> String)({
       i = (i + usize(1));
     }, {
       // Try to decode percent sequence
-      (b1 : i32) = _read_percent_byte(addr_of(bytes), i, len);
+      (b1 : i32) = unsafe(_read_percent_byte(addr_of(bytes), i, len));
       if(b1 < i32(0), {
         // Invalid %XX — copy % literally
         result.push(b);
@@ -134,60 +134,60 @@ decode :: (fn(input : String, exclude : &(str, static)) -> String)({
         i = (i + usize(3));
       }, if((b1 & i32(0xE0)) == i32(0xC0), {
         // 2-byte UTF-8: 110xxxxx 10xxxxxx
-        (b2 : i32) = _read_percent_byte(addr_of(bytes), i + usize(3), len);
+        (b2 : i32) = unsafe(_read_percent_byte(addr_of(bytes), i + usize(3), len));
         if((b2 >= i32(0)) && ((b2 & i32(0xC0)) == i32(0x80)), {
           (chr : u32) = u32(((b1 << i32(6)) & i32(0x7C0)) | (b2 & i32(0x3F)));
           if(chr < u32(0x80), {
-            _append_replacement(addr_of(result));
-            _append_replacement(addr_of(result));
+            unsafe(_append_replacement(addr_of(result)));
+            unsafe(_append_replacement(addr_of(result)));
           }, {
-            _append_utf8(addr_of(result), chr);
+            unsafe(_append_utf8(addr_of(result), chr));
           });
           i = (i + usize(6));
         }, {
-          _append_replacement(addr_of(result));
+          unsafe(_append_replacement(addr_of(result)));
           i = (i + usize(3));
         });
       }, if((b1 & i32(0xF0)) == i32(0xE0), {
         // 3-byte UTF-8: 1110xxxx 10xxxxxx 10xxxxxx
-        (b2 : i32) = _read_percent_byte(addr_of(bytes), i + usize(3), len);
-        (b3 : i32) = _read_percent_byte(addr_of(bytes), i + usize(6), len);
+        (b2 : i32) = unsafe(_read_percent_byte(addr_of(bytes), i + usize(3), len));
+        (b3 : i32) = unsafe(_read_percent_byte(addr_of(bytes), i + usize(6), len));
         if((b2 >= i32(0)) && ((b2 & i32(0xC0)) == i32(0x80)) && (b3 >= i32(0)) && ((b3 & i32(0xC0)) == i32(0x80)), {
           (chr : u32) = u32(((b1 << i32(12)) & i32(0xF000)) | ((b2 << i32(6)) & i32(0xFC0)) | (b3 & i32(0x3F)));
           if((chr < u32(0x800)) || ((chr >= u32(0xD800)) && (chr <= u32(0xDFFF))), {
-            _append_replacement(addr_of(result));
-            _append_replacement(addr_of(result));
-            _append_replacement(addr_of(result));
+            unsafe(_append_replacement(addr_of(result)));
+            unsafe(_append_replacement(addr_of(result)));
+            unsafe(_append_replacement(addr_of(result)));
           }, {
-            _append_utf8(addr_of(result), chr);
+            unsafe(_append_utf8(addr_of(result), chr));
           });
           i = (i + usize(9));
         }, {
-          _append_replacement(addr_of(result));
+          unsafe(_append_replacement(addr_of(result)));
           i = (i + usize(3));
         });
       }, if((b1 & i32(0xF8)) == i32(0xF0), {
         // 4-byte UTF-8: 11110xxx 10xxxxxx 10xxxxxx 10xxxxxx
-        (b2 : i32) = _read_percent_byte(addr_of(bytes), i + usize(3), len);
-        (b3 : i32) = _read_percent_byte(addr_of(bytes), i + usize(6), len);
-        (b4 : i32) = _read_percent_byte(addr_of(bytes), i + usize(9), len);
+        (b2 : i32) = unsafe(_read_percent_byte(addr_of(bytes), i + usize(3), len));
+        (b3 : i32) = unsafe(_read_percent_byte(addr_of(bytes), i + usize(6), len));
+        (b4 : i32) = unsafe(_read_percent_byte(addr_of(bytes), i + usize(9), len));
         if((b2 >= i32(0)) && ((b2 & i32(0xC0)) == i32(0x80)) && (b3 >= i32(0)) && ((b3 & i32(0xC0)) == i32(0x80)) && (b4 >= i32(0)) && ((b4 & i32(0xC0)) == i32(0x80)), {
           (chr : u32) = u32(((b1 << i32(18)) & i32(0x1C0000)) | ((b2 << i32(12)) & i32(0x3F000)) | ((b3 << i32(6)) & i32(0xFC0)) | (b4 & i32(0x3F)));
           if((chr < u32(0x10000)) || (chr > u32(0x10FFFF)), {
-            _append_replacement(addr_of(result));
-            _append_replacement(addr_of(result));
-            _append_replacement(addr_of(result));
-            _append_replacement(addr_of(result));
+            unsafe(_append_replacement(addr_of(result)));
+            unsafe(_append_replacement(addr_of(result)));
+            unsafe(_append_replacement(addr_of(result)));
+            unsafe(_append_replacement(addr_of(result)));
           }, {
-            _append_utf8(addr_of(result), chr);
+            unsafe(_append_utf8(addr_of(result), chr));
           });
           i = (i + usize(12));
         }, {
-          _append_replacement(addr_of(result));
+          unsafe(_append_replacement(addr_of(result)));
           i = (i + usize(3));
         });
       }, {
-        _append_replacement(addr_of(result));
+        unsafe(_append_replacement(addr_of(result)));
         i = (i + usize(3));
       })))));
     });

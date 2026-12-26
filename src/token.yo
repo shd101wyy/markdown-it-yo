@@ -145,26 +145,28 @@ impl(
   ),
   // Search attribute index by name.
   attr_index : (fn(self : *Self, name : &String) -> i32)(
-    match(
-      &self.*.attrs,
-      .None => i32(-1),
-      .Some(attrs) => {
-        (mut(i) : i32) = i32(0);
-        (len : i32) = i32(attrs.len());
-        (mut(result) : i32) = i32(-1);
-        while((i < len) && (result == i32(-1)), {
-          if(attrs(usize(i)).name == name.*, {
-            result = i;
+    unsafe(
+      match(
+        &self.*.attrs,
+        .None => i32(-1),
+        .Some(attrs) => {
+          (mut(i) : i32) = i32(0);
+          (len : i32) = i32(attrs.len());
+          (mut(result) : i32) = i32(-1);
+          while((i < len) && (result == i32(-1)), {
+            if(attrs(usize(i)).name == name.*, {
+              result = i;
+            });
+            i = (i + i32(1));
           });
-          i = (i + i32(1));
-        });
-        result
-      }
+          result
+        }
+      )
     )
   ),
   // Add [name, value] attribute to list. Init attrs if necessary.
   attr_push : (fn(self : *Self, attr_data : StringPair) -> unit)({
-    attrs_place := &mut self.*.attrs;
+    attrs_place := unsafe(&mut self.*.attrs);
     match(
       attrs_place,
       .Some(mut(attrs)) => {
@@ -173,19 +175,19 @@ impl(
       .None => {
         (mut(new_attrs) : ArrayList(StringPair)) = ArrayList(StringPair).new();
         new_attrs.push(attr_data);
-        self.*.attrs = .Some(new_attrs);
+        unsafe(self.*.attrs = .Some(new_attrs));
       }
     );
   }),
   // Set `name` attribute to `value`. Override old value if exists.
   attr_set : (fn(self : *Self, name : String, value : String) -> unit)({
-    (idx : i32) = self.attr_index(&name);
+    (idx : i32) = unsafe(self.attr_index(&name));
     (attr_data : StringPair) = StringPair(name : name, value : value);
 
     if(idx < i32(0), {
-      self.attr_push(attr_data);
+      unsafe(self.attr_push(attr_data));
     }, {
-      attrs_place := &mut self.*.attrs;
+      attrs_place := unsafe(&mut self.*.attrs);
       match(
         attrs_place,
         .Some(mut(attrs)) => {
@@ -197,19 +199,21 @@ impl(
   }),
   // Get the value of attribute `name`, or .None if it does not exist.
   attr_get : (fn(self : *Self, name : String) -> Option(String))({
-    (idx : i32) = self.attr_index(&name);
+    (idx : i32) = unsafe(self.attr_index(&name));
     cond(
-      (idx >= i32(0)) => match(
-        &self.*.attrs,
-        .Some(attrs) => {
-          (pair : StringPair) = attrs.get(usize(idx)).cloned().unwrap();
-          (result : Option(String)) = .Some(pair.value.clone());
-          result
-        },
-        .None => {
-          (result : Option(String)) = .None;
-          result
-        }
+      (idx >= i32(0)) => unsafe(
+        match(
+          &self.*.attrs,
+          .Some(attrs) => {
+            (pair : StringPair) = attrs.get(usize(idx)).cloned().unwrap();
+            (result : Option(String)) = .Some(pair.value.clone());
+            result
+          },
+          .None => {
+            (result : Option(String)) = .None;
+            result
+          }
+        )
       ),
       true => {
         (result : Option(String)) = .None;
@@ -220,12 +224,12 @@ impl(
   // Join value to existing attribute via space. Or create a new attribute if not
   // exists. Useful to operate with token classes.
   attr_join : (fn(self : *Self, name : String, value : String) -> unit)({
-    (idx : i32) = self.attr_index(&name);
+    (idx : i32) = unsafe(self.attr_index(&name));
 
     if(idx < i32(0), {
-      self.attr_push(StringPair(name : name, value : value));
+      unsafe(self.attr_push(StringPair(name : name, value : value)));
     }, {
-      attrs_place := &mut self.*.attrs;
+      attrs_place := unsafe(&mut self.*.attrs);
       match(
         attrs_place,
         .Some(mut(attrs)) => {

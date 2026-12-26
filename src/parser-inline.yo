@@ -32,59 +32,59 @@ import("std/string");
 // Standalone inline tokenize function — stored in StateInline.tokenize_fn
 // to allow recursive calls from link/image rules without circular imports.
 _inline_tokenize :: (fn(state : *StateInline) -> unit)({
-  while(state.*.pos < state.*.pos_max, {
+  while(unsafe(state.*.pos) < unsafe(state.*.pos_max), {
     // First-byte dispatch: skip rules that can't match the current byte
-    (ch : i32) = i32(state.*.src_bytes.as_bytes()(usize(state.*.pos)));
+    (ch : i32) = i32(unsafe(state.*.src_bytes.as_bytes()(usize(state.*.pos))));
     (mut(ok) : bool) = cond(
-      (ch == i32(0x0A)) => newline(state, false), // \n
-      (ch == i32(0x5C)) => escape_rule(state, false), // backslash
-      (ch == i32(0x60)) => backtick(state, false), // backtick
+      (ch == i32(0x0A)) => unsafe(newline(state, false)), // \n
+      (ch == i32(0x5C)) => unsafe(escape_rule(state, false)), // backslash
+      (ch == i32(0x60)) => unsafe(backtick(state, false)), // backtick
       (ch == i32(0x7E)) => cond(
         // ~
-        state.*.enable_strikethrough => strikethrough_tokenize(state, false),
+        unsafe(state.*.enable_strikethrough) => unsafe(strikethrough_tokenize(state, false)),
         true => false
       ),
-      ((ch == i32(0x2A)) || (ch == i32(0x5F))) => emphasis_tokenize(state, false), // * _
-      (ch == i32(0x5B)) => link_rule(state, false), // [
-      (ch == i32(0x21)) => image_rule(state, false), // !
+      ((ch == i32(0x2A)) || (ch == i32(0x5F))) => unsafe(emphasis_tokenize(state, false)), // * _
+      (ch == i32(0x5B)) => unsafe(link_rule(state, false)), // [
+      (ch == i32(0x21)) => unsafe(image_rule(state, false)), // !
       (ch == i32(0x3C)) => cond(
         // <
-        autolink(state, false) => true,
-        true => html_inline(state, false)
+        unsafe(autolink(state, false)) => true,
+        true => unsafe(html_inline(state, false))
       ),
-      (ch == i32(0x26)) => entity(state, false), // &
+      (ch == i32(0x26)) => unsafe(entity(state, false)), // &
       true => false
     );
     // If dispatch didn't match, try text rule (scans non-special chars)
     if(!ok, {
-      ok = text(state, false);
+      ok = unsafe(text(state, false));
     });
     if(!ok, {
       // No rule matched — consume character as pending text
-      if(state.*.pending_start < i32(0), {
-        state.*.pending_start = state.*.pos;
+      if(unsafe(state.*.pending_start) < i32(0), {
+        unsafe(state.*.pending_start = state.*.pos);
       });
-      state.*.pos = (state.*.pos + i32(1));
+      unsafe(state.*.pos = (state.*.pos + i32(1)));
     });
   });
 
   // Flush remaining pending text
-  if(state.*.pending_start >= i32(0), {
-    flush_pending(state);
+  if(unsafe(state.*.pending_start) >= i32(0), {
+    unsafe(flush_pending(state));
   });
 });
 
 // Full inline parse on a state: tokenize + post-processing.
 // Stored in StateInline.parse_fn for use by image rule (alt text children).
 _inline_parse_state :: (fn(state : *StateInline) -> unit)({
-  _inline_tokenize(state);
-  close_open_delimiters(state);
-  link_pairs(state);
-  if(state.*.enable_strikethrough, {
-    strikethrough_post_process(state);
+  unsafe(_inline_tokenize(state));
+  unsafe(close_open_delimiters(state));
+  unsafe(link_pairs(state));
+  if(unsafe(state.*.enable_strikethrough), {
+    unsafe(strikethrough_post_process(state));
   });
-  emphasis_post_process(state);
-  fragments_join(state);
+  unsafe(emphasis_post_process(state));
+  unsafe(fragments_join(state));
 });
 
 // Inline parser
@@ -100,8 +100,8 @@ impl(
   ParserInline,
   // Parse inline content: tokenize then run post-processing rules.
   parse : (fn(self : &Self, src : &(str, static), env : *Env, out_tokens : &mut ArrayList(Token), html_enabled : bool, enable_strikethrough : bool) -> unit)({
-    mut(state) := new_state_inline(src, env, replace(out_tokens, ArrayList(Token).new()), html_enabled, enable_strikethrough, _inline_tokenize, _inline_parse_state);
-    _inline_parse_state(addr_of(state));
+    mut(state) := unsafe(new_state_inline(src, env, replace(out_tokens, ArrayList(Token).new()), html_enabled, enable_strikethrough, _inline_tokenize, _inline_parse_state));
+    unsafe(_inline_parse_state(addr_of(state)));
     out_tokens.* = replace(&mut state.tokens, ArrayList(Token).new());
   })
 );
