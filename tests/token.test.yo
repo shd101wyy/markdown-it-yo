@@ -1,7 +1,6 @@
 // Tests for: Token
 // Ported from: test/token.mjs (markdown-it v14.1.1)
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { Token, TokenType, StringPair } :: import("../src/token.yo");
 

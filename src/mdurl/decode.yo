@@ -2,7 +2,6 @@
 //
 // Decode percent-encoded sequences in a URL string.
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 

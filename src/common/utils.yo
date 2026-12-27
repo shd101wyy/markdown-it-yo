@@ -2,7 +2,6 @@
 //
 // Utility functions for markdown processing.
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Regex, RegexMatch } :: import("std/regex");

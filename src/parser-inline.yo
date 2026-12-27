@@ -3,7 +3,6 @@
 // Inline-level parser. Dispatches to inline rules, then runs post-processing.
 // Does not use Ruler for now — rule chain is hardcoded.
 
-pragma(Pragma.AllowUnsafe);
 import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token } :: import("./token.yo");

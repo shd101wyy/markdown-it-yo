@@ -2,7 +2,6 @@
 //
 // Parse backticks — inline code spans
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { HashMap } :: import("std/collections/hash-map");

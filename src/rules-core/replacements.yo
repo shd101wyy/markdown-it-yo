@@ -5,7 +5,6 @@
 //   +- → ±    ... → …    --- → —    -- → –
 //   Collapse repeated ?, !, and , characters.
 
-pragma(Pragma.AllowUnsafe);
 { String, rune } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token, TokenType } :: import("../token.yo");

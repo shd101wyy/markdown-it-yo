@@ -2,7 +2,6 @@
 //
 // Process ![image](src "title")
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token, StringPair, TokenType } :: import("../token.yo");

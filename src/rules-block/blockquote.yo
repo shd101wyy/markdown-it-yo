@@ -2,7 +2,6 @@
 //
 // Block quotes: lines starting with >
 
-pragma(Pragma.AllowUnsafe);
 import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token, TokenType, MapRange } :: import("../token.yo");

@@ -2,7 +2,6 @@
 //
 // Process autolinks '<protocol:...>' and '<email@example.com>'
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { StateInline } :: import("./state-inline.yo");

@@ -2,7 +2,6 @@
 //
 // Process '\n'
 
-pragma(Pragma.AllowUnsafe);
 { Token, TokenType } :: import("../token.yo");
 { is_space, byte_str_slice } :: import("../common/utils.yo");
 { StateInline, TokenMeta } :: import("./state-inline.yo");

@@ -1,6 +1,5 @@
 // Table helper functions (separated to work around Yo evaluator cache bug)
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { StateBlock } :: import("./state-block.yo");

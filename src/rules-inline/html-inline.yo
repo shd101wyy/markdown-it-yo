@@ -2,7 +2,6 @@
 //
 // Process inline HTML tags.
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Regex } :: import("std/regex");

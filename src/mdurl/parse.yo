@@ -3,7 +3,6 @@
 // Parse a URL string into components.
 // Based on Node.js url.parse() with modifications per mdurl spec.
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 

@@ -2,7 +2,6 @@
 //
 // Block parser state — tracks line positions, indentation, and produces tokens.
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token, TokenType } :: import("../token.yo");

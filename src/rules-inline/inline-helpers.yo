@@ -1,7 +1,6 @@
 // Helper functions for inline rules.
 // These work through *(StateInline) to avoid the self-by-value mutation issue.
 
-pragma(Pragma.AllowUnsafe);
 import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token, TokenType } :: import("../token.yo");

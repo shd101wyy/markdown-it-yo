@@ -10,7 +10,6 @@
 // - allow assign rules to additional named chains
 // - caching lists of active rules
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { HashMap } :: import("std/collections/hash-map");

@@ -1,7 +1,6 @@
 // Punycode encoder/decoder (RFC 3492)
 // Used for Internationalized Domain Names (IDN)
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 
