@@ -2,7 +2,6 @@
 //
 // Reconstruct URL string from parsed Url object.
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { Url } :: import("./parse.yo");
 

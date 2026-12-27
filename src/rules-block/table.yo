@@ -2,7 +2,6 @@
 //
 // GFM table, https://github.github.com/gfm/#tables-extension-
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token, StringPair, TokenType, MapRange } :: import("../token.yo");

@@ -2,7 +2,6 @@
 //
 // Code block (4 spaces padded)
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token, TokenType, MapRange } :: import("../token.yo");

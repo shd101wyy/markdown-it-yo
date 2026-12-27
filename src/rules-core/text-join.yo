@@ -4,7 +4,6 @@
 // This is set as a separate rule to provide an opportunity for plugins
 // to run text replacements after text join, but before escape join.
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token, TokenType } :: import("../token.yo");

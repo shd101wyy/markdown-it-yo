@@ -3,7 +3,6 @@
 // Normalize input string: unify line endings, replace NULL chars.
 // Optimized: single-pass byte scan instead of 3x replace_all.
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token } :: import("../token.yo");

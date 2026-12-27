@@ -1,7 +1,6 @@
 // Link validation and normalization utilities.
 // Ported from markdown-it's normalize_link/validate_link/normalize_link_text.
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Url, parse } :: import("../mdurl/parse.yo");

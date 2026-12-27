@@ -2,7 +2,6 @@
 //
 // Parse link reference definitions: [label]: destination "title"
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token } :: import("../token.yo");

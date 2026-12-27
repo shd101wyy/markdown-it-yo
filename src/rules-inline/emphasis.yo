@@ -2,7 +2,6 @@
 //
 // Process *this* and _that_
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token, TokenType } :: import("../token.yo");

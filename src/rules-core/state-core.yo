@@ -2,7 +2,6 @@
 //
 // Core state object — container for the token stream and parser context.
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token } :: import("../token.yo");

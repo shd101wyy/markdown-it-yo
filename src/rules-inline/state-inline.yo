@@ -2,7 +2,6 @@
 //
 // Inline parser state — tracks position, delimiter stacks, and produces tokens.
 
-pragma(Pragma.AllowUnsafe);
 import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { HashMap } :: import("std/collections/hash-map");

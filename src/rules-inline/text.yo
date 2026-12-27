@@ -3,7 +3,6 @@
 // Skip text characters for text token, place those to pending buffer
 // and increment current pos.
 
-pragma(Pragma.AllowUnsafe);
 { ArrayList } :: import("std/collections/array-list");
 { StateInline } :: import("./state-inline.yo");
 

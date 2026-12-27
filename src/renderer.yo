@@ -4,7 +4,6 @@
 // All internal render functions append directly to a *(String) result parameter
 // to avoid intermediate String allocations.
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 { Token, TokenType, StringPair } :: import("./token.yo");

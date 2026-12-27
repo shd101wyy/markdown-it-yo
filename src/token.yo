@@ -2,7 +2,6 @@
 //
 // Token class — represents a single parsed markdown element.
 
-pragma(Pragma.AllowUnsafe);
 { String } :: import("std/string");
 { ArrayList } :: import("std/collections/array-list");
 
