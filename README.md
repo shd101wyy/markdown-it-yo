@@ -230,7 +230,7 @@ markdown-it-yo/
 
 ## License
 
-ISC (same as markdown-it)
+MIT, as markdown-it is (`LICENSE`). `THIRD-PARTY-NOTICES.txt` holds the notices of markdown-it and mdurl.
 
 ## Acknowledgments
 
